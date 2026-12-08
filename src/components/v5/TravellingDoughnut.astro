@@ -1,0 +1,46 @@
+---
+// The one doughnut that travels hero → story → crack → good part.
+// A fixed layer positioned by src/scripts/v5-motion.ts onto each chapter's
+// [data-slot] box. Only rendered when motion is on (see Base.astro).
+import { dnLayer, dnSizes } from '../../data/site';
+---
+
+<div id="dn" class="dn" aria-hidden="true">
+  <div class="dn-spin">
+    <img class="dn-layer l-top" {...dnLayer('top')} sizes={dnSizes} alt="" decoding="async" />
+    <img class="dn-layer l-cracked" {...dnLayer('cracked')} sizes={dnSizes} alt="" fetchpriority="low" decoding="async" />
+  </div>
+  <div class="dn-shards"></div>
+  <!-- whole again for the landing in the lineup (same file as l-top, cached) -->
+  <img class="dn-layer l-land" {...dnLayer('top')} sizes={dnSizes} alt="" decoding="async" />
+</div>
+
+<style>
+  .dn {
+    display: none;
+    position: fixed;
+    left: 0;
+    top: 0;
+    /* real size set by script (largest slot), then scaled down per chapter */
+    inline-size: 600px;
+    aspect-ratio: 1788 / 1643;
+    transform-origin: 0 0;
+    z-index: 20;
+    pointer-events: none;
+    will-change: transform;
+    visibility: hidden;
+  }
+  :global(.motion) .dn { display: block; }
+  .dn-spin { position: absolute; inset: 0; will-change: transform; }
+  .l-cracked, .l-land { opacity: 0; }
+  .dn-shards { position: absolute; inset: 0; }
+  :global(.shard) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 0;
+    background: linear-gradient(140deg, #ffd27a 0%, #e9902b 35%, #a4470f 75%, #5a1f06 100%);
+    box-shadow: inset 0 0 0 0.5px rgb(255 240 200 / 0.6);
+    will-change: transform, opacity;
+  }
+</style>

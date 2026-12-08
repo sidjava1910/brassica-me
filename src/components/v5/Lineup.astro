@@ -1,0 +1,157 @@
+---
+// Figma: Home — V5 / 5 · Lineup (curved) (153:410)
+// Items ride a huge circle (R ≈ 5197 frame px); src/scripts/lineup.ts places
+// them, auto-scrolls the loop and handles drag/swipe. Without JS the track is
+// a plain horizontal scroll row.
+import { flavours, dnLayer, dnSizes } from '../../data/site';
+---
+
+<section id="lineup" class="chapter lineup" data-bg="beige" data-chapter="lineup" aria-labelledby="lineup-title">
+  <div class="copy">
+    <h2 data-rise id="lineup-title" class="t-black title">Find your <br class="br-m" />favourite.</h2>
+    <p data-rise class="sub">15 filled doughnuts, and 2 fried chicken ones everyone’s talking about.</p>
+  </div>
+
+  <div class="carousel" data-carousel>
+    <ul class="track" aria-label="Flavours">
+      {flavours.map((f, i) => (
+        <li class="item" data-item={i}>
+          {i === 0 ? (
+            <div class="dn-slot cutout" data-slot="lineup">
+              <img class="dn-layer" {...dnLayer('top')} sizes="(min-width: 1024px) 27vw, 50vw" alt="" loading="lazy" decoding="async" />
+            </div>
+          ) : (
+            <img class="circle" src={f.circle} width="480" height="480" alt="" loading="lazy" decoding="async" draggable="false" />
+          )}
+          <p class="t-black name">{f.name}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* ---------- mobile first ---------- */
+  .lineup {
+    --k: min(calc(100vw / 620), 0.75px); /* carousel unit: 1 frame px */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-block-size: 100svh;
+    padding-block: 12svh calc(6svh + 72px);
+    overflow: clip;
+    color: var(--color-brown);
+  }
+  .copy { position: relative; z-index: 30; padding-inline: var(--gutter); text-align: center; }
+  .title {
+    font-size: min(22vw, 120px);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    color: var(--color-red);
+  }
+  .sub { margin-block-start: 14px; font-size: 17px; line-height: 1.35; }
+
+  .carousel {
+    position: relative;
+    inline-size: 100%;
+    margin-block: 40px 24px;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  /* No-JS fallback: a scrollable row */
+  .track {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-inline: var(--gutter);
+    scroll-snap-type: x mandatory;
+  }
+  .item {
+    position: relative;
+    flex: none;
+    inline-size: calc(302 * var(--k));
+    block-size: calc(292 * var(--k));
+    scroll-snap-align: center;
+  }
+  .circle, .cutout {
+    position: absolute;
+    inset-block-start: 0;
+    left: calc(31 * var(--k));
+    inline-size: calc(240 * var(--k));
+    block-size: calc(240 * var(--k));
+  }
+  .circle {
+    border-radius: 50%; /* round cut-outs, per the brief; the one exception to square corners */
+    box-shadow: 0 calc(12 * var(--k)) calc(24 * var(--k)) rgb(41 5 8 / 0.28);
+    background: var(--color-beige);
+  }
+  /* IMG / Crème Brûlée: the cut-out, 250 × 230 at (26, 7). The travelling doughnut lands here. */
+  .cutout {
+    left: calc(26 * var(--k));
+    inset-block-start: calc(7 * var(--k));
+    inline-size: calc(250 * var(--k));
+    block-size: auto;
+  }
+  :global(.motion) .cutout :global(.dn-layer) { visibility: hidden; }
+  .name {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(262 * var(--k));
+    font-size: calc(32 * var(--k));
+    line-height: 0.92;
+    text-align: center;
+    color: var(--color-red);
+  }
+
+  /* JS on: items ride the arc */
+  .carousel:global(.is-arc) {
+    block-size: calc(440 * var(--k));
+    cursor: grab;
+  }
+  .carousel:global(.is-arc.is-dragging) { cursor: grabbing; }
+  .carousel:global(.is-arc) .track {
+    display: block;
+    position: absolute;
+    inset-block-start: 0;
+    left: calc(50% - 720 * var(--k));
+    inline-size: calc(1440 * var(--k));
+    block-size: 100%;
+    padding: 0;
+    overflow: visible;
+  }
+  .carousel:global(.is-arc) .item {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+  }
+
+
+  /* ---------- desktop: 1:1 with the 1440 × 1000 frame ---------- */
+  @media (min-width: 1024px) {
+    .lineup {
+      --k: var(--u);
+      display: block;
+      /* ends where the old CTA sat, so the menu follows straight on */
+      block-size: calc(802 * var(--u));
+      min-block-size: 0;
+      padding: 0;
+    }
+    .copy {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: calc(142 * var(--u));
+      padding: 0;
+    }
+    .title { font-size: calc(104 * var(--u)); white-space: nowrap; }
+    .br-m { display: none; }
+    .sub { margin-block-start: calc(18 * var(--u)); font-size: calc(20 * var(--u)); line-height: normal; }
+    .carousel {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: calc(374 * var(--u));
+      margin: 0;
+    }
+  }
+</style>

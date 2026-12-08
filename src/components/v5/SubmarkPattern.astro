@@ -1,0 +1,54 @@
+---
+// "BG / Submark pattern" — nine script Bs at 7% opacity, same layout in the
+// Hero, The Crack and The Good Part frames. Centre (x, y) in frame px, width in
+// frame px, rotation in degrees. Positioned in % so it spans any section size.
+const marks = [
+  { x: 131.0, y: 278.7, w: 180, r: 12 },
+  { x: 1305.7, y: 219.4, w: 220, r: -10 },
+  { x: 375.2, y: 718.9, w: 260, r: -8 },
+  { x: 1126.4, y: 663.9, w: 200, r: 8 },
+  { x: 694.3, y: 98.6, w: 140, r: -4 },
+  { x: 1360.0, y: 909.9, w: 160, r: 14 },
+  { x: 69.0, y: 940.0, w: 200, r: -6 },
+  { x: 916.1, y: 358.6, w: 120, r: 4 },
+  { x: 490.0, y: 370.9, w: 120, r: -12 },
+];
+---
+
+<div class="submarks" aria-hidden="true">
+  {marks.map((m) => (
+    <img
+      src="/svg/submark.svg"
+      width="220"
+      height="200"
+      alt=""
+      loading="lazy"
+      decoding="async"
+      style={`--x:${(m.x / 1440) * 100}%;--y:${(m.y / 1000) * 100}%;--w:${m.w};--r:${m.r}deg`}
+    />
+  ))}
+</div>
+
+<style>
+  .submarks {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0.07;
+    pointer-events: none;
+  }
+  img {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    inline-size: calc(var(--w) * var(--u));
+    block-size: auto;
+    max-inline-size: none;
+    translate: -50% -50%;
+    rotate: var(--r);
+  }
+  @media (max-width: 1023px) {
+    /* Bigger marks on narrow screens so the texture still reads. */
+    img { inline-size: calc(var(--w) * min(0.11vw, 0.6px)); }
+  }
+</style>

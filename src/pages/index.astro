@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/v5/Hero.astro';
+import BangkokBorn from '../components/v5/BangkokBorn.astro';
+import TheCrack from '../components/v5/TheCrack.astro';
+import TheGoodPart from '../components/v5/TheGoodPart.astro';
+import Lineup from '../components/v5/Lineup.astro';
+import MenuBoard from '../components/v5/MenuBoard.astro';
+import HungryYet from '../components/v5/HungryYet.astro';
+import FindUs from '../components/v5/FindUs.astro';
+import Footer from '../components/v5/Footer.astro';
+import TravellingDoughnut from '../components/v5/TravellingDoughnut.astro';
+import MobileOrderBar from '../components/MobileOrderBar.astro';
+import Intro from '../components/v5/Intro.astro';
+---
+
+<Base>
+  <Intro />
+  <main>
+    <Hero />
+    <BangkokBorn />
+    <TheCrack />
+    <TheGoodPart />
+    <Lineup />
+    <MenuBoard />
+    <HungryYet />
+    <FindUs />
+  </main>
+  <Footer />
+  <TravellingDoughnut />
+  <MobileOrderBar />
+</Base>
+
+<script>
+  import '../scripts/v5-motion';
+</script>

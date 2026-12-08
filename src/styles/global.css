@@ -1,0 +1,129 @@
+@import "tailwindcss";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource/barlow-condensed/900.css";
+@import "@fontsource/barlow/400.css";
+@import "@fontsource/barlow/500.css";
+/* Receipt footer: Space Mono (latin) + Cairo for the عربي link */
+@import "@fontsource/space-mono/latin-400.css";
+@import "@fontsource/space-mono/latin-700.css";
+@import "@fontsource/cairo/arabic-600.css";
+
+@theme {
+  --color-red: #8a181a;
+  --color-red-700: #ac4141;
+  --color-beige: #e2d4c7;
+  --color-beige-light: #f6efe6;
+  --color-brown: #2a1a14;
+  --color-brown-600: #6b5a4e;
+  --color-white: #ffffff;
+
+  --font-cond: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Barlow", system-ui, sans-serif;
+  --font-arabic: "Cairo", "Geeza Pro", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+}
+
+/*
+  Design unit. The V5 frames are 1440 × 1000. On desktop one Figma px = 1u,
+  shrunk to fit whichever of width/height runs out first, so a whole chapter
+  (incl. the order CTA) is always on screen.
+*/
+:root {
+  --u: min(calc(100vw / 1440), calc(100svh / 1000));
+  --gutter: 20px;
+}
+
+@layer base {
+  html {
+    background: var(--color-red);
+    color: var(--color-white);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  html[lang="ar"] { font-family: var(--font-arabic); }
+  body { background: var(--color-red); overflow-x: clip; }
+
+  /* Lenis */
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: hidden; }
+
+  :focus-visible { outline: 2px solid var(--color-beige-light); outline-offset: 3px; }
+}
+
+@layer components {
+  /* Headline + UI type */
+  .t-black { font-family: var(--font-cond); font-weight: 900; text-transform: uppercase; }
+  .t-ui {
+    font-family: var(--font-cond);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .t-link {
+    font-family: var(--font-cond);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.12em;
+  }
+
+  /* Square CTA, no radius anywhere (brand rule) */
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 32px;
+    background: var(--color-beige);
+    color: var(--color-red);
+    font-family: var(--font-cond);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 24px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-color 0.2s;
+  }
+  .cta:hover { background: var(--color-beige-light); }
+
+  /* 8px red/beige checker, beige top-left */
+  .checker {
+    block-size: 16px;
+    background: repeating-conic-gradient(var(--color-red) 0 25%, var(--color-beige) 0 50%) 0 0 / 16px 16px;
+  }
+
+  /* Chapters: backgrounds live on the section until motion takes over and a
+     single fixed layer fades between chapter colours instead. */
+  .chapter { position: relative; isolation: auto; }
+  .chapter[data-bg="red"] { background: var(--color-red); }
+  .chapter[data-bg="beige"] { background: var(--color-beige-light); }
+  .motion .chapter { background: transparent; }
+
+  /* Short pins: section is two screens tall, its stage sticks for one. */
+  .pin-stage { position: relative; min-block-size: 100svh; overflow: hidden; }
+  /* Pins only on phones; desktop pages one section at a time (v5-motion.ts) */
+  @media (max-width: 1023px) { .motion .pin { block-size: 200svh; } }
+  .motion .pin-stage { position: sticky; inset-block-start: 0; block-size: 100svh; }
+
+  /* Slot = where the travelling doughnut sits in a chapter (the doughnut's
+     opaque bbox). Holds a static still for no-JS / reduced motion. */
+  .dn-slot { position: relative; aspect-ratio: 1788 / 1643; pointer-events: none; }
+  /* Layer canvas is padded for the baked shadow (see tools/export-layers.py).
+     Physical left/top on purpose: the photo is never mirrored in RTL. */
+  .dn-layer {
+    position: absolute;
+    left: -22.707%;
+    top: -33.901%;
+    width: 152.405%;
+    height: 167.742%;
+    max-width: none;
+  }
+  /* The hero still stays as the first paint; the script hides it once the
+     travelling layer has decoded (same pixels, so the swap is invisible). */
+  .motion .dn-slot:not([data-slot="hero"]):not([data-slot="lineup"]) .dn-layer { display: none; }
+}

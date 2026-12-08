@@ -1,0 +1,143 @@
+---
+// First-visit intro: beige panel, the mascot pops up and winks, then the
+// panel gives a small tug down and lifts off the hero (≈1.3s).
+// Plays once per browser session, never under reduced motion; any wheel,
+// key, tap or click speeds it out of the way. ?intro=1 forces a replay.
+import raw from '../../../public/svg/mascot.svg?raw';
+
+// Wink: a cream eyelid with a red rim slides down inside the right eye.
+// EYE_INSIDE is the eye's interior (traced from its outline and the left eye's
+// outline, which closes it on the left), used as the eyelid's clip.
+// The lid is inserted right after path 16 (the right pupil), so it covers it.
+const EYE_INSIDE =
+  'M564.8 213L579 213.8L592 217.8L605.5 225.5L616.8 235L626.8 246.3L637.3 262L645 278L650 293L653.5 311.8L654 332.5L652 347.3L648.3 359.3L642.3 370L634.5 378.3L623.3 384.8L611.3 387.3L595.5 386.3L589.3 384.5L579.3 380L568.5 373L560.3 366L546.8 351L547.8 329.3L544.3 304.3L538 283.8L530.3 266.8L524 256.3L524 252L529.8 236.3L533.8 229.8L539 223.8L544 219.8L551 216Z';
+const LID = `<clipPath id="eye-inside"><path d="${EYE_INSIDE}"/></clipPath>
+<g clip-path="url(#eye-inside)"><g class="lid">
+  <path d="M500 100H680V350Q592 398 500 352Z" fill="#f6efe6"/>
+  <path d="M505 352Q592 396 675 350" fill="none" stroke="#8a181a" stroke-width="13" stroke-linecap="round"/>
+</g></g>`;
+let n = -1;
+const svg = raw
+  .replace(/<\?xml[^>]*>\s*/, '')
+  .replace(/<path\b[^>]*\/>/g, (p) => (++n === 16 ? p + LID : p))
+  .replace('<svg ', '<svg class="mascot" aria-hidden="true" focusable="false" ');
+---
+
+<script is:inline>
+  (function () {
+    var d = document.documentElement;
+    var force = /[?&]intro=1/.test(location.search);
+    var seen = false;
+    try { seen = sessionStorage.getItem('brassica-intro') === '1'; } catch (e) {}
+    if (d.classList.contains('motion') && (force || !seen)) d.classList.add('intro-on');
+  })();
+</script>
+
+<div id="intro" class="intro" aria-hidden="true">
+  <div class="panel">
+    <Fragment set:html={svg} />
+    <div class="lip"></div>
+  </div>
+</div>
+
+<style>
+  .intro { display: none; }
+  :global(html.intro-on) .intro {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    pointer-events: auto;
+  }
+  :global(html.intro-on) { overflow: hidden; }
+  .panel {
+    position: absolute;
+    inset: 0;
+    background: var(--color-beige);
+    will-change: transform;
+  }
+  .panel :global(.mascot) {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    inline-size: min(30vw, 260px);
+    block-size: auto;
+    opacity: 0; /* popped in by the script */
+  }
+  .panel :global(.lid) { transform: translateY(-300px); } /* open: parked above the eye */
+  .lip {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 8svh;
+    background: repeating-conic-gradient(var(--color-red) 0 25%, var(--color-beige-light) 0 50%) 0 0 / 8svh 8svh;
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const intro = document.getElementById('intro');
+
+  if (intro && root.classList.contains('intro-on')) {
+    const panel = intro.querySelector<HTMLElement>('.panel')!;
+    const mascot = intro.querySelector<SVGElement>('.mascot')!;
+    const lid = intro.querySelector<SVGGElement>('.lid')!;
+    const OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    const IO = 'cubic-bezier(0.76, 0, 0.24, 1)';
+    const anims: Animation[] = [];
+    const go = (el: Element, kf: Keyframe[], o: KeyframeAnimationOptions) => {
+      const a = el.animate(kf, { fill: 'both', ...o });
+      anims.push(a);
+      return a;
+    };
+
+    // swallow input meant for the page while covered, and hurry the intro along
+    const hurry = (e: Event) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      anims.forEach((a) => (a.playbackRate = 4));
+    };
+    const evs = ['wheel', 'touchmove', 'keydown', 'pointerdown'] as const;
+    evs.forEach((t) => addEventListener(t, hurry, { capture: true, passive: false }));
+
+    const finish = () => {
+      evs.forEach((t) => removeEventListener(t, hurry, { capture: true }));
+      root.classList.remove('intro-on');
+      intro.remove();
+      try { sessionStorage.setItem('brassica-intro', '1'); } catch {}
+    };
+
+    const play = () => {
+      // 0–380 pop · 400–700 wink · 700–1360 tug then lift
+      go(mascot, [
+        { transform: 'translateY(40%) scale(0.6)', opacity: 0 },
+        { transform: 'translateY(-6%) scale(1.06)', opacity: 1, offset: 0.65 },
+        { transform: 'translateY(0) scale(1)', opacity: 1 },
+      ], { duration: 380, easing: OUT });
+      // wink: the lid drops, holds a beat, lifts
+      go(lid, [
+        { transform: 'translateY(-300px)', easing: 'cubic-bezier(0.5, 0, 0.75, 0)' },
+        { transform: 'translateY(0)', offset: 0.35 },
+        { transform: 'translateY(0)', offset: 0.6, easing: 'cubic-bezier(0.25, 1, 0.5, 1)' },
+        { transform: 'translateY(-300px)' },
+      ], { duration: 300, delay: 400 });
+      go(panel, [
+        { transform: 'translateY(0)', offset: 0, easing: OUT },
+        { transform: 'translateY(2.5%)', offset: 0.22, easing: IO },
+        { transform: 'translateY(-104%)', offset: 1 },
+      ], { duration: 660, delay: 700, easing: 'linear' })
+        .finished.then(finish, finish);
+    };
+
+    // lift only once the hero doughnut can be seen (but never wait long)
+    const hero = document.querySelector<HTMLImageElement>('[data-slot="hero"] .dn-layer');
+    let started = false;
+    const start = () => { if (!started) { started = true; play(); } };
+    if (!hero || hero.complete) start();
+    else {
+      hero.addEventListener('load', start, { once: true });
+      hero.addEventListener('error', start, { once: true });
+      setTimeout(start, 1200);
+    }
+  }
+</script>

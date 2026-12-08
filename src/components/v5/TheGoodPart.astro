@@ -1,0 +1,141 @@
+---
+// Figma: Home — V5 / 4 · The Good Part (156:31)
+import SubmarkPattern from './SubmarkPattern.astro';
+import { links } from '../../data/site';
+---
+
+<section id="good-part" class="chapter pin good" data-bg="red" data-chapter="good" aria-labelledby="good-title">
+  <div class="pin-stage stage">
+    <SubmarkPattern />
+
+    <!-- IMG / Split doughnut — generous (soft-edge): 780 × 968 at (330, 57) -->
+    <div class="shot">
+      <img
+        class="money"
+        src="/img/good-part-1450.webp"
+        srcset="/img/good-part-800.webp 800w, /img/good-part-1450.webp 1450w"
+        sizes="(min-width: 1024px) 55vw, 110vw"
+        width="1450"
+        height="1800"
+        alt="Crème brûlée doughnut cut in half, vanilla custard filling right to the edges"
+        loading="lazy"
+        decoding="async"
+        data-money
+      />
+      <!-- Where the halves layers line up with the photo (measured, see notes in v5-motion.ts) -->
+      <div class="dn-slot slot" data-slot="good"></div>
+    </div>
+
+    <div class="copy">
+      <h2 data-rise id="good-title" class="t-black title">The good <br class="br-m" />part.</h2>
+      <p data-rise class="body">Every doughnut is generously filled, never just a dollop.</p>
+    </div>
+
+    <div class="exit">
+      <p class="caption">Crème Brûlée, our Bangkok bestseller.</p>
+      <a href={links.lineup} class="cta" data-rise>Explore all flavours ↓</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- mobile first ---------- */
+  .stage { display: flex; flex-direction: column; align-items: center; }
+  .copy {
+    order: 0;
+    position: relative;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 9svh var(--gutter) 0;
+    text-align: center;
+  }
+  .title { font-size: min(22vw, 140px); line-height: 0.88; letter-spacing: -0.01em; }
+  .body { font-weight: 500; font-size: 18px; line-height: 1.35; max-inline-size: 22em; }
+
+  .shot {
+    order: 1;
+    position: relative;
+    inline-size: min(112vw, 52svh * 780 / 968);
+    aspect-ratio: 780 / 968;
+    margin-block: -6svh -10svh;
+    flex: none;
+  }
+  .money {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    /* Mask / Soft edge: radial, solid to 84 %, transparent at the edge */
+    mask-image: radial-gradient(closest-side, #000 84%, transparent 100%);
+  }
+  :global(.motion) .money { opacity: 0; }
+  .slot {
+    position: absolute;
+    left: 3.846%;
+    top: 20.66%;
+    inline-size: 80.77%;
+  }
+
+  .exit {
+    order: 2;
+    position: relative;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    /* clear the sticky mobile order bar */
+    margin-block: auto calc(4svh + 72px);
+    font-size: 16px;
+    text-align: center;
+  }
+  .caption { color: var(--color-beige); }
+  .exit a:not(.cta):hover { color: var(--color-beige); }
+
+  /* ---------- desktop: 1:1 with the 1440 × 1000 frame ---------- */
+  @media (min-width: 1024px) {
+    .stage { display: block; min-block-size: calc(1000 * var(--u)); }
+    .copy {
+      position: absolute;
+      inset-inline: 0;
+      /* bottom edge ~50u above the doughnut (visible top ≈ 425u), same on both
+         pages; measured from the top like the doughnut, so tall screens agree */
+      inset-block-start: 0;
+      block-size: calc(255 * var(--u)); /* identical to The Crack: headline sits in the same spot on both */
+      justify-content: flex-end;
+      gap: calc(20 * var(--u)); /* same as The Crack */
+      padding: 0;
+    }
+    .title { font-size: calc(140 * var(--u)); white-space: nowrap; } /* same as The Crack */
+    .br-m { display: none; }
+    .body { font-size: calc(24 * var(--u)); max-inline-size: none; }
+    /* Scaled (767.6 wide) and placed so its doughnut slot lands exactly on
+       the stage pose: 620 wide at y 420, centred */
+    .shot {
+      position: absolute;
+      margin: 0;
+      inset-block-start: calc(103.2 * var(--u)); /* stage pose lifted 120u (LIFT in v5-motion) */
+      left: calc(50% - 383.8 * var(--u));
+      inline-size: calc(767.6 * var(--u));
+    }
+    /* bottom-left, clear of the doughnut (as the Hero's intro) */
+    /* CTA centred under the halves: drip bottom ≈ 779u, ~48u gap */
+    .exit {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: calc(827 * var(--u));
+      margin: 0;
+    }
+    .exit .caption { display: none; }
+    .exit .cta {
+      padding: calc(16 * var(--u)) calc(32 * var(--u));
+      font-size: calc(20 * var(--u));
+      line-height: calc(24 * var(--u));
+      text-decoration: none;
+    }
+  }
+</style>

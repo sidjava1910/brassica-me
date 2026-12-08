@@ -1,0 +1,60 @@
+---
+// Figma: Home — V5 / 7 · Hungry yet (153:968). Desktop first; mobile pass later.
+import { links } from '../../data/site';
+---
+
+<section id="order" class="chapter hungry" data-bg="beige" data-chapter="order" aria-labelledby="hungry-title">
+  <div class="bar">
+    <h2 id="hungry-title" class="t-black title">Hungry yet?</h2>
+    <a href={links.order} class="cta btn">Order now →</a>
+  </div>
+</section>
+
+<style>
+  /* Minimal mobile fallback: stacked */
+  .hungry { padding: 48px var(--gutter); }
+  .bar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 32px 24px;
+    background: var(--color-red);
+  }
+  .title { font-size: 44px; line-height: 0.9; color: var(--color-white); }
+  .btn { background: var(--color-beige-light); }
+  .btn:hover { background: var(--color-beige); }
+  .bar, .title, .btn { transition: background-color 0.35s ease, color 0.35s ease; }
+
+  /* When the page background turns red (Find us coming in), the red bar would
+     vanish into it: invert to a beige bar with red type and a red button. */
+  :global(html[data-page-bg='red']) .bar { background: var(--color-beige-light); }
+  :global(html[data-page-bg='red']) .title { color: var(--color-red); }
+  :global(html[data-page-bg='red']) .btn { background: var(--color-red); color: var(--color-beige-light); }
+  :global(html[data-page-bg='red']) .btn:hover { background: var(--color-red-700); }
+
+  /* ---------- desktop: 1:1 with the 1440 × 320 frame ---------- */
+  @media (min-width: 1024px) {
+    .hungry {
+      display: flex;
+      justify-content: center;
+      padding: calc(48 * var(--u)) 0 calc(100 * var(--u));
+    }
+    .bar {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0;
+      inline-size: calc(1280 * var(--u));
+      block-size: calc(120 * var(--u));
+      padding: 0 calc(32 * var(--u)) 0 calc(48 * var(--u));
+    }
+    .title { font-size: calc(48 * var(--u)); }
+    .btn {
+      padding: calc(18 * var(--u)) calc(40 * var(--u));
+      font-size: calc(20 * var(--u));
+      line-height: normal;
+      letter-spacing: 0;
+    }
+  }
+</style>

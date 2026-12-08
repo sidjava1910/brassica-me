@@ -1,0 +1,81 @@
+---
+// Figma: Stamp / Dubai (153:237), Stamp / Bangkok (153:263).
+// Sized in em where 1em = one Figma px; set `font-size` on .stamp to scale it.
+interface Props {
+  kind: 'dubai' | 'bangkok';
+  class?: string;
+}
+const { kind, class: cls } = Astro.props;
+const data = {
+  dubai: { eyebrow: 'Now in', city: 'Dubai', art: '/svg/skyline-dubai.svg', artW: 143.995, artH: 119.995, artX: 0 },
+  bangkok: { eyebrow: 'Started in', city: 'Bangkok', art: '/svg/wat-arun.svg', artW: 145.04, artH: 120, artX: -1.04 },
+}[kind];
+---
+
+<div class:list={['stamp', `stamp-${kind}`, cls]}>
+  <img class="body" src={`/svg/stamp-${kind}.svg`} alt="" width="201.6" height="252.8" />
+  <span class="rule" aria-hidden="true"></span>
+  <p class="label">
+    <span class="eyebrow">{data.eyebrow}</span>
+    <span class="city">{data.city}</span>
+  </p>
+  <img class="art" src={data.art} alt="" width={data.artW} height={data.artH} style={`--ax:${data.artX}`} />
+</div>
+
+<style>
+  .stamp {
+    position: relative;
+    inline-size: 179.2em;
+    block-size: 230.4em;
+    color: var(--color-white);
+  }
+  /* Perforated body SVG carries its own drop shadow, hence the bleed. */
+  .body {
+    position: absolute;
+    left: -11.2em;
+    top: -6.4em;
+    inline-size: 201.6em;
+    block-size: 252.8em;
+    max-inline-size: none;
+  }
+  .rule {
+    position: absolute;
+    left: 11.2em;
+    top: 11.2em;
+    inline-size: 156.8em;
+    block-size: 208em;
+    border: 1.6em solid var(--color-white);
+  }
+  .label {
+    position: absolute;
+    inset-inline: 0;
+    top: 24em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-transform: uppercase;
+    font-family: var(--font-cond);
+  }
+  .eyebrow {
+    font-size: 14.4em;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+  }
+  /* City sits at y = 48 in the frame */
+  .city {
+    position: absolute;
+    top: 0.6em;
+    font-size: 40em;
+    font-weight: 900;
+    line-height: 0.9;
+  }
+  .art {
+    position: absolute;
+    left: calc(17.6em + var(--ax) * 1em);
+    top: 92.8em;
+    inline-size: calc(var(--ax) * -1em + 144em);
+    block-size: 120em;
+    max-inline-size: none;
+  }
+</style>

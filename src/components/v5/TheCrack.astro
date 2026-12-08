@@ -1,0 +1,109 @@
+---
+// Figma: Home — V5 / 3 · The Crack (156:2)
+import SubmarkPattern from './SubmarkPattern.astro';
+import { dnLayer, dnSizes } from '../../data/site';
+---
+
+<section id="crack" class="chapter pin crack" data-bg="red" data-chapter="crack" aria-labelledby="crack-title">
+  <div class="pin-stage stage">
+    <SubmarkPattern />
+
+    <div class="copy">
+      <button data-rise type="button" class="hint t-ui" aria-pressed="false" data-sound-toggle>
+        <img src="/svg/icon-sound.svg" width="17.55" height="14" alt="" />
+        <span data-sound-label>Tap for sound</span>
+      </button>
+      <h2 data-rise id="crack-title" class="t-black title">Listen <br class="br-m" />closely.</h2>
+      <p data-rise class="body">Glass-thin caramel. Go on, crack it.</p>
+    </div>
+
+    <div class="dn-slot slot" data-slot="crack">
+      <img class="dn-layer" {...dnLayer('cracked')} sizes={dnSizes} alt="The torched sugar top, cracked" loading="lazy" decoding="async" />
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- mobile first ---------- */
+  .stage { display: flex; flex-direction: column; }
+  .copy {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 9svh var(--gutter) 0;
+    text-align: center;
+  }
+  .hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 4px;
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    color: var(--color-beige);
+    cursor: pointer;
+  }
+  .hint:hover, .hint[aria-pressed='true'] { color: var(--color-white); }
+  .hint img { inline-size: 16.75px; block-size: 14px; }
+  .title {
+    font-size: min(22vw, 140px);
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+  }
+  .body { font-weight: 500; font-size: 18px; line-height: 1.35; }
+  .slot {
+    inline-size: min(88vw, 42svh * 1.088);
+    margin: auto auto 9svh;
+  }
+
+  /* ---------- desktop: 1:1 with the 1440 × 1000 frame ---------- */
+  @media (min-width: 1024px) {
+    .stage { display: block; min-block-size: calc(1000 * var(--u)); }
+    .copy {
+      position: absolute;
+      inset-inline: 0;
+      /* bottom edge ~50u above the doughnut (visible top ≈ 425u), same on both
+         pages; measured from the top like the doughnut, so tall screens agree */
+      inset-block-start: 0;
+      block-size: calc(255 * var(--u)); /* ends ~50u above the doughnut's top (≈305u) */
+      justify-content: flex-end;
+      gap: calc(20 * var(--u));
+      padding: 0;
+    }
+    /* below the doughnut (its bottom ≈ 861u), mirroring The Good Part's CTA */
+    .hint {
+      position: absolute;
+      inset-block-start: calc(900 * var(--u));
+      inset-inline: 0;
+      margin-inline: auto;
+      inline-size: fit-content;
+      gap: calc(8 * var(--u));
+      padding: 0;
+      font-size: calc(16 * var(--u));
+      line-height: calc(19 * var(--u));
+    }
+    .hint img { inline-size: calc(16.75 * var(--u)); block-size: calc(14 * var(--u)); }
+    .title { font-size: calc(140 * var(--u)); white-space: nowrap; }
+    .br-m { display: none; }
+    .body { font-size: calc(24 * var(--u)); }
+    /* Stage pose (shared by Hero, Bangkok Born, The Crack, The Good Part):
+       the doughnut sits still here while the sections page past it */
+    .slot {
+      position: absolute;
+      margin: 0;
+      inset-block-start: calc(300 * var(--u)); /* stage pose lifted 120u (LIFT in v5-motion) */
+      left: calc(50% - 310 * var(--u));
+      inline-size: calc(620 * var(--u));
+    }
+  }
+</style>
+
+<style is:global>
+  /* Desktop paging: the whole doughnut waits to be cracked (tap or swipe) */
+  @media (min-width: 1024px) {
+    .motion .crack.is-whole { cursor: pointer; }
+  }
+</style>

@@ -1,0 +1,254 @@
+---
+// Figma: Home — V5 / 9 · Footer (153:1050): the whole footer is a till receipt.
+// Desktop first; mobile pass later. Hover: link labels "reprint" letter by
+// letter (each letter rolls up to a fresh copy), the arrow nudges on.
+import { links, visit } from '../../data/site';
+
+const lines = [
+  { label: 'Doughnuts', href: links.lineup },
+  { label: 'Our story', href: '#story' },
+  { label: 'Find us', href: links.findUs },
+  { label: 'Order on Talabat', href: links.talabat },
+  { label: 'Order on Deliveroo', href: links.deliveroo },
+  { label: 'Instagram', href: links.instagram },
+  { label: 'TikTok (TBC)', href: links.tiktok },
+];
+const letters = (s: string) => [...s.toUpperCase()];
+// Barcode bars from the frame: [x, width] in px, 52 tall
+const bars = [
+  [0, 3], [4.5, 4.5], [10.5, 1.5], [15, 6], [22.5, 3], [27, 1.5], [33, 3], [37.5, 1.5], [45, 1.5],
+  [49.5, 4.5], [55.5, 1.5], [60, 1.5], [66, 1.5], [70.5, 3], [75, 6], [82.5, 1.5], [88.5, 1.5],
+  [93, 1.5], [96, 3], [103.5, 1.5], [108, 1.5], [115.5, 3], [120, 1.5], [124.5, 1.5], [130.5, 3], [135, 1.5],
+];
+const year = new Date().getFullYear();
+---
+
+<footer class="chapter foot" data-bg="beige" data-chapter="footer">
+  <div class="checker" aria-hidden="true"></div>
+  <img class="submark" src="/svg/submark-faint.svg" alt="" width="150" height="136.364" loading="lazy" />
+
+  <div class="receipt">
+    <img class="paper" src="/svg/receipt-paper.svg" alt="" width="520" height="806" />
+    <div class="content">
+      <header class="head">
+        <img class="logo" src="/svg/logo.svg" alt="Brassica Doughnuts DXB" width="94.588" height="36" loading="lazy" />
+        <p class="b name">Brassica Doughnuts DXB</p>
+        <p>{visit.place.replace(', ', ', ')}</p>
+        <p>{visit.hours.replace('Daily, ', 'Daily ')}</p>
+        <p class="till" aria-hidden="true">Till 01 · Order #0001 · Takeaway</p>
+      </header>
+
+      <hr class="dash" />
+
+      <nav class="items" aria-label="Footer">
+        {lines.map((l) => (
+          <a class="line" href={l.href} aria-label={l.label}>
+            <span class="label" aria-hidden="true">
+              {letters(l.label).map((c, i) => (
+                <span class="ch" style={`--i:${i}`} data-c={c}>{c === ' ' ? ' ' : c}</span>
+              ))}
+            </span>
+            <span class="lead" aria-hidden="true"></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        ))}
+        <a class="line" href={links.arabic} lang="ar" hreflang="ar">
+          <span class="label ar"><span class="ch whole" data-c="عربي">عربي</span></span>
+          <span class="lead" aria-hidden="true"></span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </nav>
+
+      <hr class="dash" />
+      <p class="b total">Total ........ Not all doughnuts are created equal</p>
+      <hr class="dash" />
+
+      <form class="signup" data-signup>
+        <label class="b" for="wa">First dibs on new flavours</label>
+        <input id="wa" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="WhatsApp no. ________________" />
+        <button type="submit" class="sign">Sign me up</button>
+      </form>
+
+      <hr class="dash" />
+
+      <div class="thanks">
+        <p class="b big">Thank you, come again!</p>
+        <svg class="barcode" viewBox="0 0 140 52" aria-hidden="true">
+          {bars.map(([x, w]) => <rect x={x} width={w} height="52" />)}
+        </svg>
+        <p class="code" aria-hidden="true">0 42602 26001 7</p>
+      </div>
+
+      <p class="legal">
+        © {year} Brassica Doughnuts DXB · Trade licence (TBC) ·
+        <a class="line-sm" href={links.privacy}>Privacy</a> ·
+        <a class="line-sm" href={links.terms}>Terms</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // TODO: WhatsApp sign-up has no backend yet; keep the page from reloading.
+  document.querySelector<HTMLFormElement>('[data-signup]')?.addEventListener('submit', (e) => e.preventDefault());
+</script>
+
+<style>
+  .foot {
+    --k: min(calc(100vw / 560), 1px);
+    position: relative;
+    overflow: clip;
+    padding-block: calc(56 * var(--k)) calc(96px + 40 * var(--k));
+    color: var(--color-brown);
+  }
+  .checker { position: absolute; inset: 0 0 auto; }
+  .submark { position: absolute; right: 4%; bottom: 6%; inline-size: calc(150 * var(--k)); pointer-events: none; }
+
+  /* ---------- the receipt (sized in --k = 1 frame px) ---------- */
+  .receipt {
+    position: relative;
+    inline-size: calc(520 * var(--k));
+    margin-inline: auto;
+    rotate: -2deg;
+    filter: drop-shadow(0 calc(8 * var(--k)) calc(12 * var(--k)) rgb(42 26 20 / 0.12));
+    transition: rotate 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+  }
+  .receipt:hover { rotate: -1deg; }
+  .paper { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+  .content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(14 * var(--k));
+    min-block-size: calc(806 * var(--k));
+    padding: calc(38 * var(--k)) calc(36 * var(--k));
+  }
+  .b { font-weight: 700; }
+  .head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(2 * var(--k));
+    font-size: calc(13 * var(--k));
+    line-height: calc(19 * var(--k));
+    text-align: center;
+  }
+  .logo { inline-size: calc(94.588 * var(--k)); block-size: auto; margin-block-end: calc(10 * var(--k)); }
+  .name { font-size: calc(15 * var(--k)); line-height: calc(22 * var(--k)); }
+  .till { font-size: calc(11 * var(--k)); line-height: calc(16 * var(--k)); color: rgb(42 26 20 / 0.7); }
+  .dash {
+    inline-size: 100%;
+    block-size: 1px;
+    border: 0;
+    background: url('/svg/dashed-rule.svg') 0 0 / 100% 100% no-repeat;
+  }
+
+  /* Link lines: LABEL ........ → */
+  .items { display: flex; flex-direction: column; gap: calc(3 * var(--k)); inline-size: calc(429 * var(--k)); align-self: flex-start; }
+  .line {
+    display: flex;
+    align-items: baseline;
+    gap: 1ch;
+    font-size: calc(14 * var(--k));
+    line-height: calc(20 * var(--k));
+    white-space: nowrap;
+    outline-offset: 2px;
+  }
+  .line:focus-visible { outline: 1.5px solid var(--color-red); }
+  .lead { flex: 1; min-inline-size: 2ch; overflow: hidden; }
+  .lead::before { content: '................................................................................................'; }
+  .arrow {
+    color: var(--color-red);
+    font-weight: 700;
+    transition: translate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  .label { display: inline-flex; overflow: hidden; }
+  .ar { font-family: var(--font-arabic); font-weight: 600; font-size: calc(15 * var(--k)); block-size: calc(20 * var(--k)); line-height: calc(20 * var(--k)); }
+  /* Cairo's tall metrics: centre that row rather than baseline-align it */
+  .line:has(.ar) { align-items: center; block-size: calc(20 * var(--k)); }
+
+  /* Reprint roll: each letter slides up and a fresh copy rolls in from below */
+  .ch {
+    position: relative;
+    display: inline-block;
+    transition: translate 0.32s cubic-bezier(0.6, 0, 0.2, 1) calc(var(--i, 0) * 18ms);
+  }
+  .ch::after {
+    content: attr(data-c);
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 100%;
+    color: var(--color-red);
+  }
+  .line:hover .ch, .line:focus-visible .ch { translate: 0 -100%; }
+  .line:hover .arrow, .line:focus-visible .arrow { translate: 0.6ch 0; }
+
+  .total { align-self: flex-start; font-size: calc(14 * var(--k)); line-height: calc(20 * var(--k)); white-space: nowrap; }
+
+  .signup { display: flex; flex-direction: column; gap: calc(10 * var(--k)); inline-size: 100%; }
+  .signup label { font-size: calc(14 * var(--k)); line-height: calc(20 * var(--k)); }
+  .signup input {
+    padding: calc(12 * var(--k)) calc(14 * var(--k));
+    border: 1.5px solid var(--color-brown);
+    border-radius: 0;
+    background: #fffdf8;
+    font: inherit;
+    font-size: calc(14 * var(--k));
+    line-height: calc(20 * var(--k));
+    text-transform: uppercase;
+    color: var(--color-brown);
+  }
+  .signup input::placeholder { color: rgb(42 26 20 / 0.65); }
+  .signup input:focus { outline: 2px solid var(--color-red); outline-offset: -1px; }
+  .sign {
+    padding-block: calc(13 * var(--k));
+    background: var(--color-red);
+    color: var(--color-white);
+    font-family: var(--font-cond);
+    font-weight: 700;
+    font-size: calc(16 * var(--k));
+    line-height: calc(20 * var(--k));
+    letter-spacing: calc(1 * var(--k));
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .sign:hover { background: var(--color-red-700); }
+
+  .thanks { display: flex; flex-direction: column; align-items: center; gap: calc(10 * var(--k)); }
+  .big { font-size: calc(16 * var(--k)); line-height: calc(23 * var(--k)); margin-block-end: calc(4 * var(--k)); }
+  .barcode { inline-size: calc(140 * var(--k)); block-size: calc(52 * var(--k)); fill: var(--color-brown); }
+  .code { font-size: calc(11 * var(--k)); line-height: calc(16 * var(--k)); letter-spacing: calc(2 * var(--k)); }
+  .legal {
+    inline-size: calc(448 * var(--k));
+    font-size: calc(10 * var(--k));
+    line-height: calc(15 * var(--k));
+    text-align: center;
+    color: rgb(42 26 20 / 0.75);
+  }
+  .line-sm { text-decoration: underline; text-underline-offset: 0.2em; }
+  .line-sm:hover { color: var(--color-red); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .receipt, .ch, .arrow { transition: none; }
+    .receipt:hover { rotate: -2deg; }
+    .line:hover .ch, .line:focus-visible .ch { translate: none; color: var(--color-red); }
+    .ch::after { display: none; }
+  }
+
+  /* ---------- desktop: 1:1 with the 1440 × 968 frame ---------- */
+  @media (min-width: 1024px) {
+    .foot {
+      --k: var(--u);
+      min-block-size: calc(968 * var(--u));
+      padding: calc(80 * var(--u)) 0 calc(64 * var(--u));
+    }
+    .checker { block-size: calc(16 * var(--u)); background-size: calc(16 * var(--u)) calc(16 * var(--u)); }
+    /* Receipt box centre at (720, 491.8): rotated 806-tall box inside an 823.7 frame */
+    .receipt { margin-block-start: calc(8.8 * var(--u)); }
+    .submark { right: auto; bottom: auto; left: calc(50% + 506 * var(--u)); top: calc(775.64 * var(--u)); }
+  }
+</style>

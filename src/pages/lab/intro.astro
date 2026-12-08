@@ -1,0 +1,240 @@
+---
+// Lab: ~1-second intro reveal options. Not linked from the site.
+import '@fontsource/barlow-condensed/700.css';
+const options = [
+  { id: 'hole', label: 'E · Doughnut hole' },
+  { id: 'shutter', label: 'F · Kiosk shutter' },
+  { id: 'tiles', label: 'G · Tile dissolve' },
+  { id: 'mascot', label: 'H · Mascot hello' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Lab · Intro reveal</title>
+  </head>
+  <body>
+    <iframe id="site" src="/" title="Homepage"></iframe>
+
+    <div id="intro" class="intro" data-variant="hole" aria-hidden="true">
+      <!-- E: red field with a growing round hole, checker ring on its edge -->
+      <div class="v v-hole">
+        <div class="hole-red"></div>
+        <div class="hole-ring"></div>
+        <img class="logo" src="/svg/logo-reversed.svg" alt="" />
+      </div>
+      <!-- F: roller shutter -->
+      <div class="v v-shutter">
+        <div class="shutter">
+          <img class="logo" src="/svg/logo-reversed.svg" alt="" />
+          <div class="lip"></div>
+        </div>
+      </div>
+      <!-- G: tiles (built in script) -->
+      <div class="v v-tiles"></div>
+      <!-- H: mascot on beige -->
+      <div class="v v-mascot">
+        <div class="panel">
+          <img class="mascot" src="/svg/mascot.svg" alt="" />
+          <div class="lip"></div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="picker" aria-label="Intro options">
+      {options.map((o, i) => (
+        <button type="button" data-pick={o.id} aria-pressed={i === 0 ? 'true' : 'false'}>{o.label}</button>
+      ))}
+      <button type="button" class="replay" data-replay>↻ Replay</button>
+    </nav>
+
+    <style is:global>
+      @property --r { syntax: '<length>'; inherits: true; initial-value: 0px; }
+      :root {
+        --red: #8a1a1c;
+        --beige: #e2d4c7;
+        --beige-light: #f6efe6;
+        --s: calc(100svh / 10);
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; block-size: 100%; overflow: hidden; background: var(--beige-light); }
+      #site { position: fixed; inset: 0; inline-size: 100%; block-size: 100%; border: 0; }
+
+      .intro { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+      .intro.done { visibility: hidden; }
+      .v { position: absolute; inset: 0; display: none; }
+      [data-variant='hole'] .v-hole,
+      [data-variant='shutter'] .v-shutter,
+      [data-variant='tiles'] .v-tiles,
+      [data-variant='mascot'] .v-mascot { display: block; }
+
+      .logo {
+        position: absolute; inset: 0; margin: auto;
+        inline-size: min(46vw, 380px); block-size: auto;
+      }
+      .lip {
+        position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 3svh;
+        background: repeating-conic-gradient(var(--red) 0 25%, var(--beige) 0 50%) 0 0 / 3svh 3svh;
+      }
+
+      /* E */
+      .v-hole { --r: 0px; --ring: 3.2svh; }
+      .hole-red {
+        position: absolute; inset: 0; background: var(--red);
+        mask: radial-gradient(circle at 50% 50%, transparent calc(var(--r) + var(--ring)), #000 calc(var(--r) + var(--ring) + 1px));
+      }
+      .hole-ring {
+        position: absolute; inset: 0;
+        background: repeating-conic-gradient(from 0deg at 50% 50%, var(--red) 0 7.5deg, var(--beige) 0 15deg);
+        mask: radial-gradient(circle at 50% 50%, transparent var(--r), #000 calc(var(--r) + 1px), #000 calc(var(--r) + var(--ring)), transparent calc(var(--r) + var(--ring) + 1px));
+      }
+      .v-hole .logo { z-index: 1; }
+
+      /* F */
+      .shutter {
+        position: absolute; inset: 0; will-change: transform;
+        background:
+          repeating-linear-gradient(to bottom, transparent 0 calc(4svh - 2px), rgba(0, 0, 0, 0.18) calc(4svh - 2px) 4svh),
+          var(--red);
+      }
+
+      /* G */
+      .tile { position: absolute; inline-size: var(--s); block-size: var(--s); will-change: transform; }
+
+      /* H */
+      .v-mascot .lip { block-size: 8svh; background: repeating-conic-gradient(var(--red) 0 25%, var(--beige-light) 0 50%) 0 0 / 8svh 8svh; }
+      .panel { position: absolute; inset: 0; background: var(--beige); will-change: transform; }
+      .panel .mascot { position: absolute; inset: 0; margin: auto; inline-size: min(30vw, 260px); block-size: auto; }
+
+      .picker {
+        position: fixed; inset-inline-end: 16px; inset-block-end: 16px; z-index: 20;
+        display: flex; flex-direction: column; gap: 6px;
+        padding: 10px; background: rgba(20, 10, 10, 0.82); backdrop-filter: blur(6px);
+        font-family: 'Barlow Condensed', system-ui, sans-serif;
+      }
+      .picker button {
+        all: unset; cursor: pointer; padding: 8px 14px; min-inline-size: 170px;
+        font-size: 15px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+        color: var(--beige-light); border: 1px solid rgba(246, 239, 230, 0.25);
+      }
+      .picker button:hover { border-color: var(--beige-light); }
+      .picker button[aria-pressed='true'] { background: var(--beige-light); color: var(--red); border-color: var(--beige-light); }
+      .picker button:focus-visible { outline: 2px solid var(--beige); outline-offset: 2px; }
+      .picker .replay { text-align: center; margin-block-start: 4px; }
+    </style>
+
+    <script>
+      const intro = document.getElementById('intro')!;
+      const site = document.getElementById('site') as HTMLIFrameElement;
+      const $ = (s: string) => intro.querySelector(s) as HTMLElement;
+      const IO = 'cubic-bezier(0.76, 0, 0.24, 1)';
+      const OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+      const IN = 'cubic-bezier(0.6, 0, 0.9, 0.4)';
+      let variant = 'hole';
+      let running: Animation[] = [];
+
+      const go = (el: Element, kf: Keyframe[], o: KeyframeAnimationOptions) => {
+        const a = el.animate(kf, { fill: 'both', easing: IO, ...o });
+        running.push(a);
+        return a;
+      };
+
+      // G: checker tiles sized to the viewport, centred
+      const tilesBox = $('.v-tiles');
+      let tiles: { el: HTMLElement; d: number }[] = [];
+      function buildTiles() {
+        tilesBox.replaceChildren();
+        const s = innerHeight / 10;
+        const cols = Math.ceil(innerWidth / s) + 1;
+        const ox = (innerWidth - cols * s) / 2;
+        const cx = innerWidth / 2, cy = innerHeight / 2;
+        const maxD = Math.hypot(cx, cy);
+        tiles = [];
+        for (let r = 0; r < 10; r++)
+          for (let c = 0; c < cols; c++) {
+            const el = document.createElement('div');
+            el.className = 'tile';
+            el.style.left = `${ox + c * s}px`;
+            el.style.top = `${r * s}px`;
+            el.style.background = (r + c) % 2 ? 'var(--beige)' : 'var(--red)';
+            tilesBox.appendChild(el);
+            tiles.push({ el, d: Math.hypot(ox + c * s + s / 2 - cx, r * s + s / 2 - cy) / maxD });
+          }
+      }
+      buildTiles();
+      addEventListener('resize', buildTiles);
+
+      const plays: Record<string, () => Animation> = {
+        // logo shrinks into the hole as it opens; the ring rides the edge out past the corners
+        hole() {
+          const end = `${Math.hypot(innerWidth, innerHeight) / 2 + innerHeight * 0.05}px`;
+          go($('.v-hole .logo'), [{ opacity: 1, scale: 1 }, { opacity: 0, scale: 0.85 }], { duration: 260, delay: 180, easing: IN });
+          return go($('.v-hole'), [{ '--r': '0px' } as Keyframe, { '--r': end } as Keyframe], { duration: 760, delay: 240, easing: 'cubic-bezier(0.65, 0, 0.2, 1)' });
+        },
+        // a small tug down, then the shutter rolls up
+        shutter() {
+          return go($('.shutter'), [
+            { transform: 'translateY(0)', offset: 0, easing: OUT },
+            { transform: 'translateY(2.5%)', offset: 0.22, easing: IO },
+            { transform: 'translateY(-104%)', offset: 1 },
+          ], { duration: 1000, delay: 100, easing: 'linear' });
+        },
+        // squares shrink away from the middle outward
+        tiles() {
+          let last!: Animation;
+          let maxEnd = 0;
+          tiles.forEach(({ el, d }) => {
+            const delay = 120 + d * 480;
+            const a = go(el, [{ transform: 'scale(1)' }, { transform: 'scale(0)' }], { duration: 380, delay, easing: IN });
+            if (delay > maxEnd) { maxEnd = delay; last = a; }
+          });
+          return last;
+        },
+        // mascot pops, then the whole panel lifts away
+        mascot() {
+          go($('.v-mascot .mascot'), [
+            { transform: 'translateY(40%) scale(0.6)', opacity: 0 },
+            { transform: 'translateY(-6%) scale(1.06)', opacity: 1, offset: 0.65 },
+            { transform: 'translateY(0) scale(1)', opacity: 1 },
+          ], { duration: 420, easing: OUT });
+          return go($('.v-mascot .panel'), [{ transform: 'translateY(0)' }, { transform: 'translateY(-104%)' }], { duration: 650, delay: 480 });
+        },
+      };
+
+      function cover() {
+        running.forEach((a) => a.cancel());
+        running = [];
+        intro.dataset.variant = variant;
+        intro.classList.remove('done');
+      }
+      function play() {
+        plays[variant]().finished.then(() => intro.classList.add('done')).catch(() => {});
+      }
+      // reload the homepage under the cover so its own hero intro plays as it opens
+      function run() {
+        cover();
+        let started = false;
+        const start = () => { if (!started) { started = true; play(); } };
+        site.addEventListener('load', start, { once: true });
+        setTimeout(start, 2500);
+        site.contentWindow?.location.reload();
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) =>
+        b.addEventListener('click', () => {
+          variant = b.dataset.pick!;
+          document.querySelectorAll('[data-pick]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          run();
+        })
+      );
+      document.querySelector('[data-replay]')!.addEventListener('click', run);
+
+      if (site.contentDocument?.readyState === 'complete') play();
+      else site.addEventListener('load', play, { once: true });
+    </script>
+  </body>
+</html>

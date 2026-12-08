@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+
+# raw client source files (not used by the build)
+Assets/
+
+# local editor/agent settings
+.claude/

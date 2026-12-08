@@ -1,0 +1,181 @@
+---
+// Figma: Home — V5 / 2 · Bangkok Born (153:224)
+import Stamp from './Stamp.astro';
+import { dnLayer, dnSizes } from '../../data/site';
+---
+
+<section id="story" class="chapter bb" data-bg="beige" data-chapter="story" aria-labelledby="bb-title">
+  <img class="map" src="/svg/map.svg" alt="" width="1440" height="1000" loading="lazy" />
+
+  <div class="route" aria-hidden="true" data-move>
+    <Stamp kind="dubai" class="stamp-a" />
+    <Stamp kind="bangkok" class="stamp-b" />
+    <!-- Arc (dotted): Bangkok → Dubai. The mascot flies along it on scroll. -->
+    <img class="arc" src="/svg/arc.svg" alt="" width="751" height="56.19" data-arc />
+    <img class="mascot" src="/svg/mascot-flying.svg" alt="" width="280" height="251.27" data-mascot />
+  </div>
+
+  <!-- Centred layout (Figma ALT 161:2): the headline sits behind the doughnut,
+       so the travelling doughnut stays on the centre axis from Hero to The Crack. -->
+  <h2 id="bb-title" class="t-black title" data-rise>Bangkok<br class="br-m" /> born</h2>
+
+  <div class="dn-slot slot" data-slot="story">
+    <img class="dn-layer" {...dnLayer('top')} sizes={dnSizes} alt="" loading="lazy" decoding="async" />
+  </div>
+
+  <div class="body" data-rise>
+    <p>Brioche dough, proofed slow.</p>
+    <p>Made the Bangkok way, every single day.</p>
+    <p>Sugar torched by hand, so the top still cracks.</p>
+  </div>
+</section>
+
+<style>
+  /* ---------- mobile first ---------- */
+  .bb {
+    min-block-size: 100svh;
+    overflow: clip;
+    color: var(--color-brown);
+    padding-block-end: 32px;
+  }
+  .map {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    inline-size: 260vw;
+    max-inline-size: none;
+    block-size: auto;
+    translate: -50% 0;
+    pointer-events: none;
+  }
+  /* Route block: own unit so stamps stay legible on a phone */
+  .route {
+    --r: min(calc(100vw / 640), 1.15px);
+    position: relative;
+    inline-size: calc(640 * var(--r));
+    margin-inline: auto;
+    block-size: calc(290 * var(--r));
+  }
+  .route :global(.stamp) { position: absolute; font-size: calc(var(--r) * 0.82); }
+  .route :global(.stamp-a) { left: calc(22 * var(--r)); top: calc(34 * var(--r)); rotate: 6deg; }
+  .route :global(.stamp-b) { right: calc(22 * var(--r)); top: calc(52 * var(--r)); rotate: -5deg; }
+  .arc {
+    position: absolute;
+    left: calc(170 * var(--r));
+    top: calc(118 * var(--r));
+    inline-size: calc(300 * var(--r));
+    block-size: calc(40 * var(--r));
+    max-inline-size: none;
+  }
+  .mascot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    inline-size: calc(150 * var(--r));
+    block-size: auto;
+    max-inline-size: none;
+    rotate: 21.21deg;
+    /* Placed on the arc's apex until the script flies it */
+    translate: calc(320 * var(--r) - 50%) calc(118 * var(--r) - 50%);
+    will-change: transform;
+  }
+
+  /* Headline behind the doughnut: below #dn (z 20) and below the static slot. */
+  .title {
+    position: relative;
+    z-index: 1;
+    padding-inline: var(--gutter);
+    font-size: min(27vw, 170px);
+    line-height: 0.9;
+    letter-spacing: -0.005em;
+    text-align: center;
+    color: var(--color-red);
+  }
+  .slot {
+    position: relative;
+    z-index: 2;
+    inline-size: min(78vw, 480px);
+    /* overlap the lower half of "born"; nudged left so the round part reads as centred */
+    margin-block-start: calc(min(27vw, 170px) * -0.3);
+    margin-inline: auto;
+    left: calc(min(78vw, 480px) * -0.065);
+  }
+  .body {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-block-start: 24px;
+    padding-inline: var(--gutter);
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  /* ---------- desktop: 1:1 with the 1440 × 1000 frame ---------- */
+  @media (min-width: 1024px) {
+    .bb { block-size: 100svh; min-block-size: calc(1000 * var(--u)); padding: 0; }
+    .map {
+      top: 50%;
+      inline-size: max(100%, 144svh);
+      aspect-ratio: 1440 / 1000;
+      translate: -50% -50%;
+    }
+    /* Stamps, arc and mascot keep their relation to the frame centre. */
+    .route {
+      margin: 0;
+      position: absolute;
+      inset-block-start: 0;
+      left: calc(50% - 720 * var(--u));
+      inline-size: calc(1440 * var(--u));
+      block-size: calc(320 * var(--u));
+    }
+    .route :global(.stamp) { font-size: var(--u); }
+    /* Rotated boxes: Dubai (108.85, 46.07) 202.29 × 247.86, Bangkok (1110.7, 59.43) 198.6 × 245.14 */
+    .route :global(.stamp-a) { left: calc(120.4 * var(--u)); top: calc(54.8 * var(--u)); }
+    .route :global(.stamp-b) { left: calc(1120.4 * var(--u)); right: auto; top: calc(66.8 * var(--u)); }
+    .arc {
+      left: calc(334.5 * var(--u));
+      top: calc(135.3 * var(--u));
+      inline-size: calc(751 * var(--u));
+      block-size: calc(56.19 * var(--u));
+    }
+    .mascot {
+      inline-size: calc(280 * var(--u));
+      translate: calc(698 * var(--u) - 50%) calc(140.8 * var(--u) - 50%);
+    }
+
+    .br-m { display: none; }
+    /* HEADING: one line, 225 px, box (81, 270) 1278 wide */
+    .title {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: calc(262 * var(--u));
+      padding: 0;
+      font-size: calc(225 * var(--u));
+      line-height: 1;
+      white-space: nowrap;
+    }
+    /* Stage pose (shared by Hero, Bangkok Born, The Crack, The Good Part):
+       the doughnut sits still here while the sections page past it */
+    .slot {
+      position: absolute;
+      margin: 0;
+      inset-block-start: calc(420 * var(--u));
+      left: calc(50% - 310 * var(--u));
+      inline-size: calc(620 * var(--u));
+    }
+    /* Copy: bottom-left, last line ends at y 920 */
+    .body {
+      position: absolute;
+      inset-inline-start: calc(80 * var(--u));
+      inset-block-end: calc(50% - 420 * var(--u));
+      gap: calc(6 * var(--u));
+      margin: 0;
+      padding: 0;
+      font-size: calc(20 * var(--u));
+      white-space: nowrap;
+    }
+  }
+</style>
