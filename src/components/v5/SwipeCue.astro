@@ -1,0 +1,56 @@
+---
+/**
+ * Phones: "Swipe up" cue at the bottom of the paged screens before The Good
+ * Part (Hero, Bangkok Born, Listen closely). v5-motion.ts shows it once a
+ * screen has landed (`is-shown`) and colours it by the screen (`data-on`).
+ * Hero and Bangkok Born keep 20px free at the bottom for it.
+ */
+---
+
+<div class="swipe-cue t-ui" aria-hidden="true" data-swipe-cue>
+  <svg viewBox="0 0 24 12"><path d="M3 10l9-7 9 7" /></svg>
+  <span>Swipe up</span>
+</div>
+
+<style>
+  .swipe-cue {
+    position: fixed;
+    left: 50%;
+    bottom: calc(6px + env(safe-area-inset-bottom));
+    z-index: 44;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    translate: -50% 0;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--color-beige);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .swipe-cue.is-shown { opacity: 0.9; transition: opacity 0.5s 0.5s; }
+  .swipe-cue[data-on='beige'] { color: var(--color-red); }
+  .swipe-cue svg {
+    inline-size: 20px;
+    block-size: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: cue-bob 1.4s ease-in-out infinite;
+  }
+  @keyframes cue-bob {
+    0%, 100% { translate: 0 2px; }
+    50% { translate: 0 -4px; }
+  }
+  :global(html.nav-open) .swipe-cue { opacity: 0; }
+  @media (min-width: 1024px) {
+    .swipe-cue { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .swipe-cue svg { animation: none; }
+  }
+</style>

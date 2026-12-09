@@ -110,7 +110,7 @@ const heroMarks = { h: 856.67, marks: [
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-block-end: calc(48 * var(--mh));
+    padding-block-end: calc(48 * var(--mh) + 20px); /* + room for the swipe cue */
     /* the fixed bar's footprint on the hero: nav (12 + logo 48.72 + 12) + strip 16 */
     padding-block-start: calc(24px + 128px * 89.67 / 235.6 + 16px);
     min-block-size: 100svh; /* tall phones cap the scaling: never let the next page peek in */

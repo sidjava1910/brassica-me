@@ -56,7 +56,7 @@ import { dnLayer, dnSizes } from '../../data/site';
     --ov-bot: calc(44 * var(--m));
     /* shared width: full width, unless BORN + the copy wouldn't fit below
        the doughnut (BORN's caps are 0.708 / 1.95 = 0.363 × the width) */
-    --copy: 120px;                           /* the three lines + air */
+    --copy: 168px;                           /* the three lines + air + the swipe cue */
     --tw: min(calc(358 * var(--m)), calc((100svh - var(--stage-top) - var(--stage-h) + var(--ov-bot) - var(--copy)) / 0.363));
     --f1: calc(var(--tw) / 3.42);
     --f2: calc(var(--tw) / 1.95);
@@ -129,7 +129,7 @@ import { dnLayer, dnSizes } from '../../data/site';
     color: var(--color-red);
   }
   /* narrow phones: the last line of copy wraps, so it needs a fourth line */
-  @media (max-width: 374px) { .bb { --copy: 148px; } }
+  @media (max-width: 374px) { .bb { --copy: 172px; } }
   .bw {
     position: absolute;
     z-index: 1;

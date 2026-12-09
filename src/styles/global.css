@@ -40,10 +40,11 @@
      with its browser bars shows ~640–800. The nav (89) and copy/CTA/link
      (182) stay fixed. The rest shrinks: --mh for the doughnut and the air
      (296 m), --mt for the headline (252 m), which gives up only half as
-     much so the type keeps its punch. Solve 271 + 252·mt + 296·mh = 100svh
-     with mt = (m + mh) / 2  →  mh = (100svh − 271 − 126·m) / 422.
+     much so the type keeps its punch. Solve 291 + 252·mt + 296·mh = 100svh
+     with mt = (m + mh) / 2  →  mh = (100svh − 291 − 126·m) / 422.
+     (291 includes 20px at the bottom for the swipe cue, SwipeCue.astro.)
      Tall phones hit the cap and get the frame 1:1. */
-  --mh: clamp(calc(0.5 * var(--m)), calc((100svh - 271px - 126 * var(--m)) / 422), var(--m));
+  --mh: clamp(calc(0.5 * var(--m)), calc((100svh - 291px - 126 * var(--m)) / 422), var(--m));
   --mt: calc((var(--m) + var(--mh)) / 2);
   /* The phone "stage": where the doughnut sits in the hero, measured from the
      top of the section. Bangkok Born puts its slot on the same box, so the
