@@ -1,6 +1,6 @@
 ---
 // Figma: Home — V5 / 9 · Footer (153:1050): the whole footer is a till receipt.
-// Desktop first; mobile pass later. Hover: link labels "reprint" letter by
+// Phones: Mobile V5 / M9 (185:11), a taller, narrower receipt. Hover: link labels "reprint" letter by
 // letter (each letter rolls up to a fresh copy), the arrow nudges on.
 import { links, visit } from '../../data/site';
 
@@ -28,7 +28,10 @@ const year = new Date().getFullYear();
   <img class="submark" src="/svg/submark-faint.svg" alt="" width="150" height="136.364" loading="lazy" />
 
   <div class="receipt">
-    <img class="paper" src="/svg/receipt-paper.svg" alt="" width="520" height="806" />
+    <picture>
+      <source media="(min-width: 1024px)" srcset="/svg/receipt-paper.svg" />
+      <img class="paper" src="/svg/receipt-paper-m.svg" alt="" width="320" height="979" />
+    </picture>
     <div class="content">
       <header class="head">
         <img class="logo" src="/svg/logo.svg" alt="Brassica Doughnuts DXB" width="94.588" height="36" loading="lazy" />
@@ -94,28 +97,31 @@ const year = new Date().getFullYear();
 </script>
 
 <style>
+  /* Mobile: Figma Mobile V5 / M9 Footer (185:11), --k = 1 frame px */
   .foot {
-    --k: min(calc(100vw / 560), 1px);
+    --k: var(--m);
     position: relative;
     overflow: clip;
-    padding-block: calc(56 * var(--k)) calc(96px + 40 * var(--k));
+    padding-block: calc(72 * var(--k)) calc(60 * var(--k));
     color: var(--color-brown);
   }
   .checker { position: absolute; inset: 0 0 auto; }
-  .submark { position: absolute; right: 4%; bottom: 6%; inline-size: calc(150 * var(--k)); pointer-events: none; }
+  /* Submark (faint): 120 wide at (262, 991) */
+  .submark { position: absolute; right: calc(8 * var(--k)); bottom: calc(11.6 * var(--k)); inline-size: calc(120 * var(--k)); pointer-events: none; }
 
   /* ---------- the receipt (sized in --k = 1 frame px) ---------- */
   .receipt {
+    --tilt: -1deg;
     position: relative;
-    inline-size: calc(520 * var(--k));
+    inline-size: calc(320 * var(--k));
     margin-inline: auto;
-    rotate: -2deg;
+    rotate: var(--tilt);
     filter: drop-shadow(0 calc(8 * var(--k)) calc(12 * var(--k)) rgb(42 26 20 / 0.12));
     transition: rotate 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
     font-family: var(--font-mono);
     text-transform: uppercase;
   }
-  .receipt:hover { rotate: -1deg; }
+  .receipt:hover { rotate: calc(var(--tilt) / 2); }
   .paper { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
   .content {
     position: relative;
@@ -123,8 +129,8 @@ const year = new Date().getFullYear();
     flex-direction: column;
     align-items: center;
     gap: calc(14 * var(--k));
-    min-block-size: calc(806 * var(--k));
-    padding: calc(38 * var(--k)) calc(36 * var(--k));
+    min-block-size: calc(979 * var(--k));
+    padding: calc(32 * var(--k)) calc(20 * var(--k));
   }
   .b { font-weight: 700; }
   .head {
@@ -136,7 +142,7 @@ const year = new Date().getFullYear();
     line-height: calc(19 * var(--k));
     text-align: center;
   }
-  .logo { inline-size: calc(94.588 * var(--k)); block-size: auto; margin-block-end: calc(10 * var(--k)); }
+  .logo { inline-size: calc(94.588 * var(--k)); block-size: auto; margin-block-end: calc(8 * var(--k)); }
   .name { font-size: calc(15 * var(--k)); line-height: calc(22 * var(--k)); }
   .till { font-size: calc(11 * var(--k)); line-height: calc(16 * var(--k)); color: rgb(42 26 20 / 0.7); }
   .dash {
@@ -147,7 +153,7 @@ const year = new Date().getFullYear();
   }
 
   /* Link lines: LABEL ........ → */
-  .items { display: flex; flex-direction: column; gap: calc(3 * var(--k)); inline-size: calc(429 * var(--k)); align-self: flex-start; }
+  .items { display: flex; flex-direction: column; gap: calc(24 * var(--k)); inline-size: 100%; align-self: flex-start; }
   .line {
     display: flex;
     align-items: baseline;
@@ -186,12 +192,13 @@ const year = new Date().getFullYear();
   .line:hover .ch, .line:focus-visible .ch { translate: 0 -100%; }
   .line:hover .arrow, .line:focus-visible .arrow { translate: 0.6ch 0; }
 
-  .total { align-self: flex-start; font-size: calc(14 * var(--k)); line-height: calc(20 * var(--k)); white-space: nowrap; }
+  .total { align-self: flex-start; font-size: calc(14 * var(--k)); line-height: calc(20 * var(--k)); }
 
   .signup { display: flex; flex-direction: column; gap: calc(10 * var(--k)); inline-size: 100%; }
   .signup label { font-size: calc(14 * var(--k)); line-height: calc(20 * var(--k)); }
   .signup input {
-    padding: calc(12 * var(--k)) calc(14 * var(--k));
+    block-size: calc(48 * var(--k));
+    padding: 0 calc(14 * var(--k));
     border: 1.5px solid var(--color-brown);
     border-radius: 0;
     background: #fffdf8;
@@ -204,7 +211,7 @@ const year = new Date().getFullYear();
   .signup input::placeholder { color: rgb(42 26 20 / 0.65); }
   .signup input:focus { outline: 2px solid var(--color-red); outline-offset: -1px; }
   .sign {
-    padding-block: calc(13 * var(--k));
+    block-size: calc(48 * var(--k));
     background: var(--color-red);
     color: var(--color-white);
     font-family: var(--font-cond);
@@ -223,8 +230,8 @@ const year = new Date().getFullYear();
   .barcode { inline-size: calc(140 * var(--k)); block-size: calc(52 * var(--k)); fill: var(--color-brown); }
   .code { font-size: calc(11 * var(--k)); line-height: calc(16 * var(--k)); letter-spacing: calc(2 * var(--k)); }
   .legal {
-    inline-size: calc(448 * var(--k));
-    font-size: calc(10 * var(--k));
+    inline-size: 100%;
+    font-size: calc(11 * var(--k));
     line-height: calc(15 * var(--k));
     text-align: center;
     color: rgb(42 26 20 / 0.75);
@@ -234,7 +241,7 @@ const year = new Date().getFullYear();
 
   @media (prefers-reduced-motion: reduce) {
     .receipt, .ch, .arrow { transition: none; }
-    .receipt:hover { rotate: -2deg; }
+    .receipt:hover { rotate: var(--tilt); }
     .line:hover .ch, .line:focus-visible .ch { translate: none; color: var(--color-red); }
     .ch::after { display: none; }
   }
@@ -248,7 +255,15 @@ const year = new Date().getFullYear();
     }
     .checker { block-size: calc(16 * var(--u)); background-size: calc(16 * var(--u)) calc(16 * var(--u)); }
     /* Receipt box centre at (720, 491.8): rotated 806-tall box inside an 823.7 frame */
-    .receipt { margin-block-start: calc(8.8 * var(--u)); }
+    .receipt { --tilt: -2deg; inline-size: calc(520 * var(--k)); margin-block-start: calc(8.8 * var(--u)); }
+    .content { min-block-size: calc(806 * var(--k)); padding: calc(38 * var(--k)) calc(36 * var(--k)); }
+    .logo { margin-block-end: calc(10 * var(--k)); }
+    .items { gap: calc(3 * var(--k)); inline-size: calc(429 * var(--k)); }
+    .total { white-space: nowrap; }
+    .signup input { block-size: auto; padding: calc(12 * var(--k)) calc(14 * var(--k)); }
+    .sign { block-size: auto; padding-block: calc(13 * var(--k)); }
+    .legal { inline-size: calc(448 * var(--k)); font-size: calc(10 * var(--k)); }
+    .submark { inline-size: calc(150 * var(--k)); }
     .submark { right: auto; bottom: auto; left: calc(50% + 506 * var(--u)); top: calc(775.64 * var(--u)); }
   }
 </style>

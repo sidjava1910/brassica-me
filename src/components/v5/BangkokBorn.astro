@@ -15,108 +15,112 @@ import { dnLayer, dnSizes } from '../../data/site';
     <img class="mascot" src="/svg/mascot-flying.svg" alt="" width="280" height="251.27" data-mascot />
   </div>
 
-  <!-- Centred layout (Figma ALT 161:2): the headline sits behind the doughnut,
-       so the travelling doughnut stays on the centre axis from Hero to The Crack. -->
+  <!-- Desktop: centred layout (Figma ALT 161:2), the headline sits behind the
+       doughnut. Phones (Mobile V5 / M2 185:4): copy first, doughnut below. -->
   <h2 id="bb-title" class="t-black title" data-rise>Bangkok<br class="br-m" /> born</h2>
-
-  <div class="dn-slot slot" data-slot="story">
-    <img class="dn-layer" {...dnLayer('top')} sizes={dnSizes} alt="" loading="lazy" decoding="async" />
-  </div>
 
   <div class="body" data-rise>
     <p>Brioche dough, proofed slow.</p>
     <p>Made the Bangkok way, every single day.</p>
     <p>Sugar torched by hand, so the top still cracks.</p>
   </div>
+
+  <div class="dn-slot slot" data-slot="story">
+    <img class="dn-layer" {...dnLayer('top')} sizes={dnSizes} alt="" loading="lazy" decoding="async" />
+  </div>
 </section>
 
 <style>
-  /* ---------- mobile first ---------- */
+  /* ---------- mobile: Figma Mobile V5 / M2 Bangkok Born (185:4) ---------- */
   .bb {
-    min-block-size: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block: calc(24 * var(--m)) calc(64 * var(--m));
     overflow: clip;
     color: var(--color-brown);
-    padding-block-end: 32px;
   }
+  /* BG / Map: 1368 × 950 at (-560, -30) */
   .map {
     position: absolute;
-    left: 50%;
-    top: 0;
-    inline-size: 260vw;
+    left: calc(50% - 755 * var(--m));
+    top: calc(-30 * var(--m));
+    inline-size: calc(1368 * var(--m));
     max-inline-size: none;
-    block-size: auto;
-    translate: -50% 0;
+    block-size: calc(950 * var(--m));
     pointer-events: none;
   }
-  /* Route block: own unit so stamps stay legible on a phone */
+  /* Journey: 390 × 210 box; stamps at 0.56 of the desktop stamp */
   .route {
-    --r: min(calc(100vw / 640), 1.15px);
     position: relative;
-    inline-size: calc(640 * var(--r));
-    margin-inline: auto;
-    block-size: calc(290 * var(--r));
+    inline-size: calc(390 * var(--m));
+    block-size: calc(210 * var(--m));
+    flex: none;
   }
-  .route :global(.stamp) { position: absolute; font-size: calc(var(--r) * 0.82); }
-  .route :global(.stamp-a) { left: calc(22 * var(--r)); top: calc(34 * var(--r)); rotate: 6deg; }
-  .route :global(.stamp-b) { right: calc(22 * var(--r)); top: calc(52 * var(--r)); rotate: -5deg; }
+  .route :global(.stamp) { position: absolute; font-size: calc(0.56 * var(--m)); }
+  .route :global(.stamp-a) { left: calc(14.98 * var(--m)); top: calc(38.89 * var(--m)); rotate: 6deg; }
+  .route :global(.stamp-b) { left: calc(275.43 * var(--m)); top: calc(45.38 * var(--m)); rotate: -5deg; }
   .arc {
     position: absolute;
-    left: calc(170 * var(--r));
-    top: calc(118 * var(--r));
-    inline-size: calc(300 * var(--r));
-    block-size: calc(40 * var(--r));
+    left: calc(70 * var(--m));
+    top: calc(96 * var(--m));
+    inline-size: calc(269.28 * var(--m));
+    block-size: calc(19.147 * var(--m));
     max-inline-size: none;
   }
   .mascot {
     position: absolute;
     left: 0;
     top: 0;
-    inline-size: calc(150 * var(--r));
+    inline-size: calc(140 * var(--m));
     block-size: auto;
     max-inline-size: none;
     rotate: 21.21deg;
-    /* Placed on the arc's apex until the script flies it */
-    translate: calc(320 * var(--r) - 50%) calc(118 * var(--r) - 50%);
+    /* Figma pose until the script flies it along the arc */
+    translate: calc(160.5 * var(--m) - 50%) calc(95.9 * var(--m) - 50%);
     will-change: transform;
   }
 
-  /* Headline behind the doughnut: below #dn (z 20) and below the static slot. */
   .title {
     position: relative;
     z-index: 1;
-    padding-inline: var(--gutter);
-    font-size: min(27vw, 170px);
-    line-height: 0.9;
-    letter-spacing: -0.005em;
-    text-align: center;
+    align-self: stretch;
+    margin-block-start: calc(32 * var(--m));
+    padding-inline: 16px;
+    font-size: calc(96 * var(--m));
+    line-height: 0.95;
     color: var(--color-red);
-  }
-  .slot {
-    position: relative;
-    z-index: 2;
-    inline-size: min(78vw, 480px);
-    /* overlap the lower half of "born"; nudged left so the round part reads as centred */
-    margin-block-start: calc(min(27vw, 170px) * -0.3);
-    margin-inline: auto;
-    left: calc(min(78vw, 480px) * -0.065);
   }
   .body {
     position: relative;
     z-index: 30;
+    align-self: stretch;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin-block-start: 24px;
-    padding-inline: var(--gutter);
+    gap: 6px;
+    margin-block-start: 20px;
+    padding-inline: 16px;
     font-weight: 500;
     font-size: 18px;
     line-height: 1.4;
   }
+  .slot {
+    position: relative;
+    z-index: 2;
+    inline-size: calc(324 * var(--m));
+    margin-block-start: calc(32 * var(--m));
+    flex: none;
+  }
+  @media (min-width: 600px) {
+    .title, .body { align-self: center; inline-size: calc(390 * var(--m)); }
+  }
 
   /* ---------- desktop: 1:1 with the 1440 × 1000 frame ---------- */
   @media (min-width: 1024px) {
-    .bb { block-size: 100svh; min-block-size: calc(1000 * var(--u)); padding: 0; }
+    .bb { display: block; block-size: 100svh; min-block-size: calc(1000 * var(--u)); padding: 0; }
     .map {
+      left: 50%;
+      block-size: auto;
       top: 50%;
       inline-size: max(100%, 144svh);
       aspect-ratio: 1440 / 1000;
@@ -152,7 +156,10 @@ import { dnLayer, dnSizes } from '../../data/site';
       position: absolute;
       inset-inline: 0;
       inset-block-start: calc(262 * var(--u));
+      margin: 0;
       padding: 0;
+      inline-size: auto;
+      text-align: center;
       font-size: calc(225 * var(--u));
       line-height: 1;
       white-space: nowrap;
@@ -174,6 +181,7 @@ import { dnLayer, dnSizes } from '../../data/site';
       gap: calc(6 * var(--u));
       margin: 0;
       padding: 0;
+      inline-size: auto;
       font-size: calc(20 * var(--u));
       white-space: nowrap;
     }

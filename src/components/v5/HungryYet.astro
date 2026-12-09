@@ -1,5 +1,5 @@
 ---
-// Figma: Home — V5 / 7 · Hungry yet (153:968). Desktop first; mobile pass later.
+// Figma: Home — V5 / 7 · Hungry yet (153:968). Phones: Mobile V5 / M7 (185:9).
 import { links } from '../../data/site';
 ---
 
@@ -11,18 +11,20 @@ import { links } from '../../data/site';
 </section>
 
 <style>
-  /* Minimal mobile fallback: stacked */
-  .hungry { padding: 48px var(--gutter); }
+  /* ---------- mobile: Figma Mobile V5 / M7 Hungry yet (185:9) ---------- */
+  .hungry { padding: 48px 16px; }
   .bar {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-    padding: 32px 24px;
+    align-items: center;
+    gap: 24px;
+    max-inline-size: calc(358 * var(--m));
+    margin-inline: auto;
+    padding: 32px 24px 24px;
     background: var(--color-red);
   }
-  .title { font-size: 44px; line-height: 0.9; color: var(--color-white); }
-  .btn { background: var(--color-beige-light); }
+  .title { font-size: 48px; line-height: 0.9; white-space: nowrap; color: var(--color-white); }
+  .btn { align-self: stretch; block-size: 56px; padding-inline: 40px; background: var(--color-beige-light); letter-spacing: 0; }
   .btn:hover { background: var(--color-beige); }
   .bar, .title, .btn { transition: background-color 0.35s ease, color 0.35s ease; }
 
@@ -46,11 +48,15 @@ import { links } from '../../data/site';
       justify-content: space-between;
       gap: 0;
       inline-size: calc(1280 * var(--u));
+      max-inline-size: none;
+      margin: 0;
       block-size: calc(120 * var(--u));
       padding: 0 calc(32 * var(--u)) 0 calc(48 * var(--u));
     }
     .title { font-size: calc(48 * var(--u)); }
     .btn {
+      align-self: auto;
+      block-size: auto;
       padding: calc(18 * var(--u)) calc(40 * var(--u));
       font-size: calc(20 * var(--u));
       line-height: normal;

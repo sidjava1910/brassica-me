@@ -76,16 +76,6 @@ document.querySelectorAll<HTMLButtonElement>('[data-sound-toggle]').forEach((btn
   });
 });
 
-// ------------------------------------------------------------------ mobile order bar
-const bar = $('#order-bar');
-const heroCta = $('#hero-cta');
-if (bar && heroCta) {
-  new IntersectionObserver(([e]) => {
-    const past = !e.isIntersecting && e.boundingClientRect.top < 0;
-    bar.toggleAttribute('data-show', past);
-  }).observe(heroCta);
-}
-
 const lineup = initLineup({ auto: motion });
 if (motion) initMotion(lineup);
 
@@ -98,6 +88,8 @@ function initMotion(lineup: Lineup | null) {
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
+  // Mobile nav drawer (Hero.astro) freezes the page behind it.
+  addEventListener('navdrawer', (e) => ((e as CustomEvent<boolean>).detail ? lenis.stop() : lenis.start()));
   // In-page links: desktop pages go through the pager (so their copy rises
   // and the crack/crossfade state follows); anything else scrolls freely.
   let goPage: (el: HTMLElement) => boolean = () => false;

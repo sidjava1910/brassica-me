@@ -1,12 +1,21 @@
 ---
 // Figma: Home — V5 / 4 · The Good Part (156:31)
 import SubmarkPattern from './SubmarkPattern.astro';
-import { links } from '../../data/site';
+import { links, flavours } from '../../data/site';
+
+// Mobile V5 / M4 The Good Part "BG / Submark pattern" (187:206)
+const goodMarks = { h: 834, marks: [
+  { x: 79.2, y: 197.1, w: 108, r: 12 }, { x: 394.0, y: 177.8, w: 132, r: -10 },
+  { x: 149.2, y: 556.0, w: 156, r: -8 }, { x: 347.8, y: 491.3, w: 120, r: 8 },
+  { x: 212.0, y: 71.7, w: 84, r: -4 }, { x: 408.1, y: 682.1, w: 96, r: 14 },
+  { x: 54.6, y: 719.3, w: 120, r: -6 }, { x: 270.4, y: 265.0, w: 72, r: 4 },
+  { x: 155.4, y: 292.3, w: 72, r: -12 },
+] };
 ---
 
 <section id="good-part" class="chapter pin good" data-bg="red" data-chapter="good" aria-labelledby="good-title">
   <div class="pin-stage stage">
-    <SubmarkPattern />
+    <SubmarkPattern mobile={goodMarks} />
 
     <!-- IMG / Split doughnut — generous (soft-edge): 780 × 968 at (330, 57) -->
     <div class="shot">
@@ -33,14 +42,19 @@ import { links } from '../../data/site';
 
     <div class="exit">
       <p class="caption">Crème Brûlée, our Bangkok bestseller.</p>
-      <a href={links.lineup} class="cta" data-rise>Explore all flavours ↓</a>
+      <a href={links.lineup} class="cta" data-rise><span class="mb">See all {flavours.length} flavours ↓</span><span class="dt">Explore all flavours ↓</span></a>
     </div>
   </div>
 </section>
 
 <style>
-  /* ---------- mobile first ---------- */
-  .stage { display: flex; flex-direction: column; align-items: center; }
+  /* ---------- mobile: Figma Mobile V5 / M4 The Good Part (185:6) ---------- */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block: calc(48 * var(--m)) calc(40 * var(--m));
+  }
   .copy {
     order: 0;
     position: relative;
@@ -49,18 +63,21 @@ import { links } from '../../data/site';
     flex-direction: column;
     align-items: center;
     gap: 12px;
-    padding: 9svh var(--gutter) 0;
+    padding-inline: 16px;
     text-align: center;
   }
-  .title { font-size: min(22vw, 140px); line-height: 0.88; letter-spacing: -0.01em; }
-  .body { font-weight: 500; font-size: 18px; line-height: 1.35; max-inline-size: 22em; }
+  .title { font-size: calc(100 * var(--m)); line-height: 0.88; letter-spacing: -0.01em; white-space: nowrap; }
+  .body { font-weight: 500; font-size: 18px; line-height: 1.35; max-inline-size: 320px; }
 
+  /* Split doughnut 444.6 × 551.76 at (-31, 228): behind a 440 tall spacer,
+     bleeding 55.88 above and below it */
   .shot {
     order: 1;
     position: relative;
-    inline-size: min(112vw, 52svh * 780 / 968);
+    left: calc(-3.7 * var(--m));
+    inline-size: calc(444.6 * var(--m));
     aspect-ratio: 780 / 968;
-    margin-block: -6svh -10svh;
+    margin-block: calc(-55.88 * var(--m));
     flex: none;
   }
   .money {
@@ -87,18 +104,30 @@ import { links } from '../../data/site';
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
-    /* clear the sticky mobile order bar */
-    margin-block: auto calc(4svh + 72px);
-    font-size: 16px;
+    gap: 4px;
     text-align: center;
   }
-  .caption { color: var(--color-beige); }
-  .exit a:not(.cta):hover { color: var(--color-beige); }
+  .caption { font-size: 18px; color: var(--color-beige); }
+  .dt { display: none; }
+  /* Mobile: underlined link, not the square CTA */
+  .exit .cta {
+    min-block-size: 44px;
+    padding: 0;
+    background: none;
+    color: var(--color-white);
+    font-size: 18px;
+    line-height: normal;
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.12em;
+  }
+  .exit .cta:hover { color: var(--color-beige); }
 
   /* ---------- desktop: 1:1 with the 1440 × 1000 frame ---------- */
   @media (min-width: 1024px) {
-    .stage { display: block; min-block-size: calc(1000 * var(--u)); }
+    .stage { display: block; min-block-size: calc(1000 * var(--u)); padding: 0; }
+    .mb { display: none; }
+    .dt { display: inline; }
     .copy {
       position: absolute;
       inset-inline: 0;
@@ -120,6 +149,7 @@ import { links } from '../../data/site';
       margin: 0;
       inset-block-start: calc(103.2 * var(--u)); /* stage pose lifted 120u (LIFT in v5-motion) */
       left: calc(50% - 383.8 * var(--u));
+      aspect-ratio: 780 / 968;
       inline-size: calc(767.6 * var(--u));
     }
     /* bottom-left, clear of the doughnut (as the Hero's intro) */
@@ -132,10 +162,14 @@ import { links } from '../../data/site';
     }
     .exit .caption { display: none; }
     .exit .cta {
+      min-block-size: 0;
+      background: var(--color-beige);
+      color: var(--color-red);
       padding: calc(16 * var(--u)) calc(32 * var(--u));
       font-size: calc(20 * var(--u));
       line-height: calc(24 * var(--u));
       text-decoration: none;
     }
+    .exit .cta:hover { background: var(--color-beige-light); color: var(--color-red); }
   }
 </style>

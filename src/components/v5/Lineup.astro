@@ -3,7 +3,7 @@
 // Items ride a huge circle (R ≈ 5197 frame px); src/scripts/lineup.ts places
 // them, auto-scrolls the loop and handles drag/swipe. Without JS the track is
 // a plain horizontal scroll row.
-import { flavours, dnLayer, dnSizes } from '../../data/site';
+import { flavours, dnLayer, links } from '../../data/site';
 ---
 
 <section id="lineup" class="chapter lineup" data-bg="beige" data-chapter="lineup" aria-labelledby="lineup-title">
@@ -28,33 +28,69 @@ import { flavours, dnLayer, dnSizes } from '../../data/site';
       ))}
     </ul>
   </div>
+
+  <!-- Phones only (Mobile V5 / M5): jump to the menu board -->
+  <div class="more">
+    <a href={links.menu} class="more-cta">Explore all flavours →</a>
+  </div>
 </section>
 
 <style>
-  /* ---------- mobile first ---------- */
+  /* ---------- mobile: Figma Mobile V5 / M5 Lineup (185:7) ---------- */
   .lineup {
-    --k: min(calc(100vw / 620), 0.75px); /* carousel unit: 1 frame px */
+    /* carousel unit: 1 desktop frame px; a 302 item is 140m on phones */
+    --k: calc(var(--m) * 140 / 302);
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-block-size: 100svh;
-    padding-block: 12svh calc(6svh + 72px);
+    gap: calc(32 * var(--m));
+    padding-block: calc(64 * var(--m));
     overflow: clip;
     color: var(--color-brown);
   }
-  .copy { position: relative; z-index: 30; padding-inline: var(--gutter); text-align: center; }
+  .copy {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding-inline: 16px;
+    text-align: center;
+  }
   .title {
-    font-size: min(22vw, 120px);
+    font-size: calc(80 * var(--m));
     line-height: 0.9;
     letter-spacing: -0.01em;
+    white-space: nowrap;
     color: var(--color-red);
   }
-  .sub { margin-block-start: 14px; font-size: 17px; line-height: 1.35; }
+  .sub { max-inline-size: 300px; font-size: 17px; line-height: normal; }
+
+  .more { align-self: stretch; padding-inline: 16px; }
+  .more-cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    block-size: 56px;
+    max-inline-size: calc(358 * var(--m));
+    margin-inline: auto;
+    padding-inline: 48px;
+    background: var(--color-red);
+    color: var(--color-white);
+    font-family: var(--font-cond);
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-color 0.2s;
+  }
+  .more-cta:hover { background: var(--color-red-700); }
 
   .carousel {
     position: relative;
     inline-size: 100%;
-    margin-block: 40px 24px;
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
@@ -106,7 +142,7 @@ import { flavours, dnLayer, dnSizes } from '../../data/site';
 
   /* JS on: items ride the arc */
   .carousel:global(.is-arc) {
-    block-size: calc(440 * var(--k));
+    block-size: calc(200 * var(--m));
     cursor: grab;
   }
   .carousel:global(.is-arc.is-dragging) { cursor: grabbing; }
@@ -138,20 +174,23 @@ import { flavours, dnLayer, dnSizes } from '../../data/site';
       min-block-size: 0;
       padding: 0;
     }
+    .more { display: none; }
     .copy {
+      display: block;
       position: absolute;
       inset-inline: 0;
       inset-block-start: calc(142 * var(--u));
       padding: 0;
     }
-    .title { font-size: calc(104 * var(--u)); white-space: nowrap; }
+    .title { font-size: calc(104 * var(--u)); }
     .br-m { display: none; }
-    .sub { margin-block-start: calc(18 * var(--u)); font-size: calc(20 * var(--u)); line-height: normal; }
+    .sub { max-inline-size: none; margin-block-start: calc(18 * var(--u)); font-size: calc(20 * var(--u)); }
     .carousel {
       position: absolute;
       inset-inline: 0;
       inset-block-start: calc(374 * var(--u));
       margin: 0;
     }
+    .carousel:global(.is-arc) { block-size: calc(440 * var(--k)); }
   }
 </style>

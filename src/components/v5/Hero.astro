@@ -2,10 +2,19 @@
 // Figma: Home — V5 / 1 · Hero (153:2)
 import SubmarkPattern from './SubmarkPattern.astro';
 import { links, dnLayer, dnSizes } from '../../data/site';
+
+// Mobile V5 / M1 Hero "BG / Submark pattern" (186:206)
+const heroMarks = { h: 856.67, marks: [
+  { x: 58.8, y: 225.5, w: 108, r: 12 }, { x: 394.0, y: 176.9, w: 132, r: -10 },
+  { x: 149.2, y: 632.0, w: 156, r: -8 }, { x: 332.6, y: 579.5, w: 120, r: 8 },
+  { x: 212.0, y: 72.1, w: 84, r: -4 }, { x: 387.0, y: 811.3, w: 96, r: 14 },
+  { x: 54.6, y: 842.2, w: 120, r: -6 }, { x: 265.8, y: 312.2, w: 72, r: 4 },
+  { x: 155.4, y: 329.3, w: 72, r: -12 },
+] };
 ---
 
 <section id="top" class="chapter hero" data-bg="red" data-chapter="hero">
-  <SubmarkPattern />
+  <SubmarkPattern mobile={heroMarks} />
 
   <header class="nav">
     <nav class="nav-links t-ui" aria-label="Primary">
@@ -20,13 +29,39 @@ import { links, dnLayer, dnSizes } from '../../data/site';
     <div class="nav-end">
       <a href={links.arabic} class="lang" lang="ar" hreflang="ar">عربي</a>
       <a href={links.order} class="t-link order">Order now →</a>
+      <button type="button" class="menu-btn" aria-controls="nav-drawer" aria-expanded="false" aria-label="Open menu">
+        <img src="/svg/icon-menu.svg" width="24" height="24" alt="" />
+      </button>
     </div>
   </header>
   <div class="checker strip" aria-hidden="true"></div>
 
+  <!-- Figma: M1 Hero — Nav open (188:811). Phones only. -->
+  <div id="nav-drawer" class="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+    <div class="drawer-head">
+      <a href="/" class="logo" aria-label="Brassica Doughnuts DXB, home">
+        <img src="/svg/logo-reversed.svg" width="235.6" height="89.67" alt="" />
+      </a>
+      <button type="button" class="menu-btn close-btn" aria-label="Close menu">
+        <img src="/svg/icon-close.svg" width="24" height="24" alt="" />
+      </button>
+    </div>
+    <div class="checker" aria-hidden="true"></div>
+    <nav class="drawer-links" aria-label="Primary">
+      <a href={links.lineup}>Doughnuts</a>
+      <a href="#boxes">Boxes</a>
+      <a href={links.findUs}>Find us</a>
+      <a href="#story">Our story</a>
+    </nav>
+    <div class="drawer-foot">
+      <a href={links.arabic} class="drawer-lang" lang="ar" hreflang="ar">عربي</a>
+      <a href={links.order} class="cta">Order now</a>
+    </div>
+  </div>
+
   <h1 data-move class="headline">
     <span class="lead t-black">All doughnuts are</span>
-    <span class="display t-black"><span class="nw">Not created</span> <span class="nw">equal</span></span>
+    <span class="display t-black"><span class="nw d1">Not created</span> <span class="nw d2">equal</span></span>
   </h1>
 
   <div class="dn-slot slot" data-slot="hero">
@@ -34,94 +69,190 @@ import { links, dnLayer, dnSizes } from '../../data/site';
   </div>
 
   <div class="foot">
-    <p class="intro" data-move>Torched-to-order crème brûlée doughnuts,<br /> straight from Bangkok. Now at Global Village.</p>
-    <a href={links.order} class="cta" id="hero-cta" data-move>Order now</a>
-    <p class="where t-ui" data-move>Global Village · Open daily<br /><a href={links.findUs}>Find us →</a></p>
+    <p class="intro" data-move>Torched-to-order crème brûlée doughnuts,<br /> straight from Bangkok.<span class="dt"> Now at Global Village.</span></p>
+    <a href={links.order} class="cta" data-move>Order now</a>
+    <p class="where t-ui" data-move><a href={links.findUs}>Global Village · Open daily<br />Find us →</a></p>
   </div>
 </section>
 
+<script>
+  // Mobile nav drawer. v5-motion listens for `navdrawer` to pause smooth scroll.
+  const drawer = document.getElementById('nav-drawer')!;
+  const openBtn = document.querySelector<HTMLButtonElement>('.hero .nav .menu-btn')!;
+  const closeBtn = drawer.querySelector<HTMLButtonElement>('.close-btn')!;
+  const set = (open: boolean) => {
+    drawer.hidden = !open;
+    openBtn.setAttribute('aria-expanded', String(open));
+    document.documentElement.classList.toggle('nav-open', open);
+    window.dispatchEvent(new CustomEvent('navdrawer', { detail: open }));
+    (open ? closeBtn : openBtn).focus({ preventScroll: true });
+  };
+  openBtn.addEventListener('click', () => set(true));
+  closeBtn.addEventListener('click', () => set(false));
+  drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) set(false); });
+  matchMedia('(min-width: 1024px)').addEventListener('change', (m) => { if (m.matches && !drawer.hidden) set(false); });
+</script>
+
 <style>
-  /* ---------- mobile first ---------- */
+  /* ---------- mobile: Figma Mobile V5 / M1 Hero (185:3), 390 wide ---------- */
   .hero {
     display: flex;
     flex-direction: column;
-    min-block-size: 100svh;
+    align-items: center;
+    padding-block-end: calc(48 * var(--m));
     overflow: clip;
   }
   .nav {
     position: relative;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    display: flex;
     align-items: center;
-    padding: 14px var(--gutter) 12px;
+    justify-content: space-between;
+    align-self: stretch;
+    padding: 12px 8px 12px 16px;
     z-index: 30;
   }
-  .nav-links { display: none; }
-  .logo { grid-column: 2; display: block; inline-size: clamp(104px, 29.7vw, 144px); }
+  .nav-links, .lang { display: none; }
+  .logo { display: block; inline-size: 128px; }
   .logo img { inline-size: 100%; block-size: auto; }
-  /* Mobile: عربي sits at the start, the order link at the end. */
-  .nav-end { display: contents; font-size: 16px; }
-  .lang { grid-column: 1; grid-row: 1; justify-self: start; font-size: 16px; }
-  .order { grid-column: 3; grid-row: 1; justify-self: end; font-size: 15px; }
+  .nav-end { display: flex; align-items: center; gap: 4px; }
+  .order {
+    display: flex;
+    align-items: center;
+    block-size: 44px;
+    padding-inline: 8px;
+    font-size: 18px;
+    color: var(--color-beige-light);
+    white-space: nowrap;
+  }
   .lang {
     font-family: var(--font-arabic);
     font-weight: 600;
     color: var(--color-beige);
   }
-  .order { color: var(--color-beige-light); white-space: nowrap; }
-  .strip { position: relative; z-index: 1; }
+  .menu-btn {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    cursor: pointer;
+  }
+  .strip { position: relative; z-index: 1; align-self: stretch; }
 
+  /* Drawer (188:811) */
+  .drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-red);
+  }
+  .drawer[hidden] { display: none; }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 8px 12px 16px;
+  }
+  .drawer-links {
+    display: flex;
+    flex-direction: column;
+    padding: 24px 16px 0;
+  }
+  .drawer-links a {
+    display: flex;
+    align-items: center;
+    min-block-size: 64px;
+    border-block-end: 1px solid var(--color-beige);
+    font-family: var(--font-cond);
+    font-weight: 600;
+    font-size: 36px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-beige);
+  }
+  .drawer-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 24px 16px;
+  }
+  .drawer-lang {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    font-family: var(--font-arabic);
+    font-weight: 600;
+    font-size: 22px;
+    color: var(--color-beige);
+  }
+  .drawer-foot .cta { align-self: stretch; block-size: 56px; }
+  .drawer-links a:hover, .drawer-lang:hover { color: var(--color-white); }
+
+  /* Headline sits under the doughnut, which overlaps it by 54m */
   .headline {
     position: relative;
-    z-index: 30;
+    z-index: 10;
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-block-start: 24px;
-    padding-inline: var(--gutter);
+    gap: calc(8 * var(--m));
+    margin-block-end: calc(-54 * var(--m));
+    padding: calc(32 * var(--m)) 16px 0;
     text-align: center;
     color: var(--color-white);
+    white-space: nowrap;
   }
-  .lead { font-size: min(7vw, 40px); line-height: 1; letter-spacing: 0.08em; }
+  .lead { font-size: calc(30 * var(--m)); line-height: 1; letter-spacing: 0.08em; }
   .nw { white-space: nowrap; }
   .display {
     display: flex;
     flex-direction: column;
-    margin-block-start: 8px;
-    font-size: min(17.5vw, 124px);
+    align-items: center;
     line-height: 0.85;
     letter-spacing: -0.01em;
   }
+  .d1 { font-size: calc(72 * var(--m)); margin-block-end: calc(-9 * var(--m)); }
+  .d2 { font-size: calc(153.5 * var(--m)); }
 
   .slot {
-    inline-size: min(88vw, 40svh * 1.088);
-    margin: 20px auto 0;
+    position: relative;
+    z-index: 20;
+    inline-size: calc(328 * var(--m));
     flex: none;
   }
 
   .foot {
     position: relative;
     z-index: 30;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: end;
-    gap: 16px;
-    margin-block-start: auto;
-    padding: 20px var(--gutter) 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    align-self: stretch;
+    max-inline-size: calc(390 * var(--m));
+    margin-inline: auto;
+    padding: 8px 16px 0;
+    text-align: center;
   }
   .intro {
-    grid-column: 1 / -1;
-    font-weight: 500;
-    font-size: 16px;
+    font-weight: 300;
+    font-size: 18px;
     line-height: 1.4;
     color: var(--color-beige-light);
   }
-  .intro br { display: none; }
+  .intro br, .intro .dt { display: none; }
+  .foot .cta { align-self: stretch; block-size: 56px; }
   .where {
-    justify-self: end;
-    text-align: end;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-block-size: 44px;
+    padding-block: 4px;
     white-space: nowrap;
-    font-size: 14px;
+    font-size: 18px;
     line-height: 1.4;
     color: var(--color-beige);
   }
@@ -129,7 +260,12 @@ import { links, dnLayer, dnSizes } from '../../data/site';
 
   /* ---------- desktop: 1:1 with the 1440 × 1000 frame ---------- */
   @media (min-width: 1024px) {
-    .hero { display: block; block-size: 100svh; min-block-size: calc(1000 * var(--u)); }
+    .hero { display: block; block-size: 100svh; min-block-size: calc(1000 * var(--u)); padding: 0; }
+    .menu-btn, .drawer { display: none; }
+    .lang { display: inline; }
+    .order { display: inline; block-size: auto; padding: 0; }
+    .d1, .d2 { font-size: inherit; margin: 0; }
+    .slot { z-index: auto; }
     .nav {
       position: absolute;
       inset-inline: 0;
@@ -171,6 +307,8 @@ import { links, dnLayer, dnSizes } from '../../data/site';
       position: absolute;
       inset-inline: 0;
       inset-block-start: calc(176 * var(--u));
+      z-index: 30;
+      gap: 0;
       margin: 0;
       padding: 0;
     }
@@ -194,14 +332,15 @@ import { links, dnLayer, dnSizes } from '../../data/site';
       inline-size: calc(620 * var(--u));
     }
 
-    .foot { position: static; display: block; padding: 0; }
+    .foot { position: static; display: block; max-inline-size: none; margin: 0; padding: 0; text-align: start; }
     .intro {
       position: absolute;
       inset-inline-start: calc(80 * var(--u));
       inset-block-start: calc(830 * var(--u));
       font-size: calc(18 * var(--u));
+      font-weight: 500;
     }
-    .intro br { display: inline; }
+    .intro br, .intro .dt { display: inline; }
     .cta {
       position: absolute;
       inset-inline-start: calc(80 * var(--u));
@@ -211,6 +350,10 @@ import { links, dnLayer, dnSizes } from '../../data/site';
       line-height: calc(24 * var(--u));
     }
     .where {
+      display: block;
+      min-block-size: 0;
+      padding: 0;
+      text-align: end;
       position: absolute;
       inset-inline-end: calc(80 * var(--u));
       inset-block-start: calc(900 * var(--u));

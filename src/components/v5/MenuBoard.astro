@@ -1,21 +1,33 @@
 ---
-// Figma: Home — V5 / 6 · Menu board (153:483). Desktop first; mobile pass later.
+// Figma: Home — V5 / 6 · Menu board (153:483); phones: Mobile V5 / M6 (185:8),
+// one column with sticky category tabs.
 // Hovering an item turns its name red. The mascot sits on the board's
 // top-right corner (where the Figma had a hover photo sticker).
 import { menuColumns } from '../../data/site';
+const slug = (t: string) => 'menu-' + t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const tabs = menuColumns.flat().sort((a, b) => a.order - b.order);
 ---
 
 <section id="menu" class="chapter menu" data-bg="beige" data-chapter="menu" aria-labelledby="menu-title">
+  <!-- Phones: sticky category tabs, scroll sideways -->
+  <nav class="tabs" aria-label="Menu categories" data-menu-tabs>
+    {tabs.map((g, i) => (
+      <a href={`#${slug(g.tab)}`} class="tab" aria-current={i === 0 ? 'true' : undefined}>{g.tab}</a>
+    ))}
+  </nav>
+
   <!-- outside the box, above the checker: peeks in under the carousel so it reads as "more below" -->
   <h2 id="menu-title" class="t-black board-title"><span class="rule" aria-hidden="true"></span>The menu<span class="rule" aria-hidden="true"></span></h2>
   <div class="board" data-menu>
     <div class="checker" aria-hidden="true"></div>
     <div class="content">
+      <!-- Phones: the title sits inside the board (the h2 above is visually hidden there) -->
+      <p class="t-black board-title in-board" aria-hidden="true"><span class="rule"></span>The menu<span class="rule"></span></p>
       <div class="cols">
         {menuColumns.map((col) => (
           <div class="col">
             {col.map((g) => (
-              <section class="group" aria-label={g.title}>
+              <section class="group" id={slug(g.tab)} aria-label={g.title} style={`--o:${g.order}`}>
                 <h3 class="t-black group-title">{g.title}</h3>
                 <ul class="items">
                   {g.items.map((it) => (
@@ -40,34 +52,100 @@ import { menuColumns } from '../../data/site';
   </div>
 </section>
 
+<script>
+  // Sticky tabs (phones): highlight the group in view, keep its tab visible.
+  const nav = document.querySelector<HTMLElement>('[data-menu-tabs]');
+  if (nav) {
+    const tabs = [...nav.querySelectorAll<HTMLAnchorElement>('.tab')];
+    const byId = new Map(tabs.map((t) => [t.hash.slice(1), t]));
+    const setActive = (t: HTMLAnchorElement) => {
+      tabs.forEach((x) => x.toggleAttribute('aria-current', x === t));
+      if (getComputedStyle(nav).display !== 'none')
+        nav.scrollTo({ left: t.offsetLeft - 16, behavior: 'smooth' });
+    };
+    const groups = [...byId.keys()].map((id) => document.getElementById(id)!).filter(Boolean);
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(byId.get(e.target.id)!)),
+      { rootMargin: '-90px 0px -60% 0px' },
+    );
+    groups.forEach((g) => io.observe(g));
+  }
+</script>
+
 <style>
-  /* Minimal mobile fallback (full mobile pass comes later): stacked columns. */
+  /* ---------- mobile: Figma Mobile V5 / M6 Menu board (185:8) ---------- */
   .menu {
-    --k: min(calc(100vw / 1440 * 2.4), 1px);
-    padding: 64px var(--gutter);
+    --k: var(--m);
+    padding-block-end: 48px;
     color: var(--color-brown);
   }
+  /* Category tabs (189:17): sticky, scroll sideways */
+  .tabs {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 40;
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: var(--color-beige-light);
+    border-block-end: 2px solid var(--color-red);
+    box-shadow: 0 4px 12px rgb(42 26 20 / 0.08);
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: none;
+    display: flex;
+    align-items: center;
+    block-size: 44px;
+    padding-inline: 16px;
+    border: 1.5px solid var(--color-red);
+    font-family: var(--font-cond);
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-red);
+  }
+  .tab[aria-current] { background: var(--color-red); color: var(--color-white); }
+
   .board {
     position: relative;
+    max-inline-size: calc(358 * var(--m));
+    margin: 48px auto 0;
+    margin-inline: max(16px, (100% - 358 * var(--m)) / 2);
     border: 2px solid var(--color-red);
     background: var(--color-beige-light);
   }
-  .content { padding: 40px 20px 48px; }
+  .content { padding: 32px 20px 40px; }
   .board-title {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 24px;
+    gap: 16px;
+    margin-block-end: 32px;
     font-size: 40px;
     line-height: 1;
     letter-spacing: 2px;
     color: var(--color-red);
     text-transform: uppercase;
-    margin-block-end: 28px;
   }
-  .rule { inline-size: 120px; block-size: 2px; background: var(--color-red); }
-  .cols { display: flex; flex-direction: column; gap: 48px; }
-  .col { display: flex; flex-direction: column; gap: 48px; min-inline-size: 0; flex: 1 0 0; }
+  /* Mobile: the title lives inside the board */
+  .menu > .board-title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rule { inline-size: 48px; block-size: 2px; background: var(--color-red); }
+  .cols, .col { display: contents; }
+  .content { display: flex; flex-direction: column; gap: 40px; }
+  .in-board { order: 0; margin: 0 !important; }
+  .group { order: var(--o); scroll-margin-block-start: 90px; }
   .group-title {
     padding-block-end: 10px;
     border-block-end: 2px solid var(--color-red);
@@ -77,11 +155,12 @@ import { menuColumns } from '../../data/site';
     color: var(--color-red);
     text-transform: uppercase;
   }
-  .items { display: flex; flex-direction: column; gap: 20px; padding-block-start: 24px; }
+  .items { display: flex; flex-direction: column; gap: 20px; padding-block-start: 14px; }
   .item { cursor: default; outline: none; }
   .row { display: flex; align-items: flex-end; gap: 8px; }
   .name {
     flex: none;
+    max-inline-size: 75%;
     font-family: var(--font-cond);
     font-weight: 700;
     font-size: 22px;
@@ -106,24 +185,21 @@ import { menuColumns } from '../../data/site';
     line-height: 24px;
     color: var(--color-red);
   }
-  .desc { margin-block-start: 4px; font-size: 15px; line-height: 20px; color: var(--color-brown-600); }
+  .desc { margin-block-start: 4px; font-size: 16px; line-height: 21px; color: var(--color-brown-600); }
   .item:hover .name, .item:focus-visible .name { color: var(--color-red); }
   .item:focus-visible { outline: 2px solid var(--color-red); outline-offset: 4px; }
 
-  /* Mascot on the top-right corner, where the Figma's photo sticker sat */
-  .mascot { display: none; } /* desktop only for now (mobile pass later) */
-  @media (min-width: 1024px) { .mascot {
-    display: block;
+  /* Mascot on the top-right corner, where the Figma's photo sticker sat (262, -36) */
+  .mascot {
     position: absolute;
     z-index: 2;
-    /* perched on the corner, clear of the menu text */
-    inset-block-start: calc(-92 * var(--k));
-    left: calc(1190 * var(--k));
-    inline-size: calc(150 * var(--k));
+    inset-block-start: calc(-44 * var(--k));
+    left: calc(262 * var(--k));
+    inline-size: calc(99 * var(--k));
     block-size: auto;
     rotate: 8deg;
     pointer-events: none;
-  } }
+  }
 
   /* ---------- desktop: 1:1 with the 1440 × 1000 frame ---------- */
   @media (min-width: 1024px) {
@@ -135,7 +211,14 @@ import { menuColumns } from '../../data/site';
       min-block-size: calc(1000 * var(--u));
       padding: calc(96 * var(--u)) 0 calc(48 * var(--u));
     }
-    .board { inline-size: calc(1280 * var(--u)); }
+    .tabs, .in-board { display: none; }
+    .menu > .board-title { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; }
+    .board { inline-size: calc(1280 * var(--u)); max-inline-size: none; margin: 0; }
+    .content { display: block; }
+    .cols { display: flex; }
+    .col { display: flex; flex-direction: column; }
+    .group { order: 0; }
+    .name { max-inline-size: none; }
     .checker { block-size: calc(16 * var(--u)); background-size: calc(16 * var(--u)) calc(16 * var(--u)); }
     .content { padding: calc(64 * var(--u)) calc(64 * var(--u)) calc(72 * var(--u)); }
     .board-title { gap: calc(24 * var(--u)); font-size: calc(40 * var(--u)); letter-spacing: calc(2 * var(--u)); margin-block-end: calc(32 * var(--u)); }
@@ -159,5 +242,10 @@ import { menuColumns } from '../../data/site';
     }
     .price { font-size: calc(20 * var(--u)); line-height: calc(24 * var(--u)); }
     .desc { margin-block-start: calc(4 * var(--u)); font-size: calc(15 * var(--u)); line-height: calc(20 * var(--u)); }
+    .mascot {
+      inset-block-start: calc(-92 * var(--k));
+      left: calc(1190 * var(--k));
+      inline-size: calc(150 * var(--k));
+    }
   }
 </style>

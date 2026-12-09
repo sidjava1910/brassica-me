@@ -2,11 +2,20 @@
 // Figma: Home — V5 / 3 · The Crack (156:2)
 import SubmarkPattern from './SubmarkPattern.astro';
 import { dnLayer, dnSizes } from '../../data/site';
+
+// Mobile V5 / M3 The Crack "BG / Submark pattern" (187:176)
+const crackMarks = { h: 761, marks: [
+  { x: 79.2, y: 190.2, w: 108, r: 12 }, { x: 394.0, y: 172.4, w: 132, r: -10 },
+  { x: 149.2, y: 532.2, w: 156, r: -8 }, { x: 347.8, y: 469.8, w: 120, r: 8 },
+  { x: 212.0, y: 70.1, w: 84, r: -4 }, { x: 408.1, y: 650.6, w: 96, r: 14 },
+  { x: 54.6, y: 686.2, w: 120, r: -6 }, { x: 270.4, y: 253.4, w: 72, r: 4 },
+  { x: 155.4, y: 279.6, w: 72, r: -12 },
+] };
 ---
 
 <section id="crack" class="chapter pin crack" data-bg="red" data-chapter="crack" aria-labelledby="crack-title">
   <div class="pin-stage stage">
-    <SubmarkPattern />
+    <SubmarkPattern mobile={crackMarks} />
 
     <div class="copy">
       <button data-rise type="button" class="hint t-ui" aria-pressed="false" data-sound-toggle>
@@ -24,24 +33,29 @@ import { dnLayer, dnSizes } from '../../data/site';
 </section>
 
 <style>
-  /* ---------- mobile first ---------- */
-  .stage { display: flex; flex-direction: column; }
+  /* ---------- mobile: Figma Mobile V5 / M3 The Crack (185:5) ---------- */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block: calc(48 * var(--m));
+  }
   .copy {
     position: relative;
     z-index: 30;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
-    padding: 9svh var(--gutter) 0;
+    gap: 12px;
+    padding-inline: 16px;
     text-align: center;
   }
   .hint {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 4px;
-    font-size: 15px;
+    min-block-size: 44px;
+    font-size: 16px;
     letter-spacing: 0.12em;
     color: var(--color-beige);
     cursor: pointer;
@@ -49,19 +63,21 @@ import { dnLayer, dnSizes } from '../../data/site';
   .hint:hover, .hint[aria-pressed='true'] { color: var(--color-white); }
   .hint img { inline-size: 16.75px; block-size: 14px; }
   .title {
-    font-size: min(22vw, 140px);
+    font-size: calc(100 * var(--m));
     line-height: 0.88;
     letter-spacing: -0.01em;
+    white-space: nowrap;
   }
-  .body { font-weight: 500; font-size: 18px; line-height: 1.35; }
+  .body { max-inline-size: 320px; font-weight: 500; font-size: 18px; line-height: 1.35; }
   .slot {
-    inline-size: min(88vw, 42svh * 1.088);
-    margin: auto auto 9svh;
+    inline-size: calc(326 * var(--m));
+    margin-block-start: calc(24 * var(--m));
+    flex: none;
   }
 
   /* ---------- desktop: 1:1 with the 1440 × 1000 frame ---------- */
   @media (min-width: 1024px) {
-    .stage { display: block; min-block-size: calc(1000 * var(--u)); }
+    .stage { display: block; min-block-size: calc(1000 * var(--u)); padding: 0; }
     .copy {
       position: absolute;
       inset-inline: 0;
@@ -81,6 +97,7 @@ import { dnLayer, dnSizes } from '../../data/site';
       margin-inline: auto;
       inline-size: fit-content;
       gap: calc(8 * var(--u));
+      min-block-size: 0;
       padding: 0;
       font-size: calc(16 * var(--u));
       line-height: calc(19 * var(--u));
@@ -88,7 +105,7 @@ import { dnLayer, dnSizes } from '../../data/site';
     .hint img { inline-size: calc(16.75 * var(--u)); block-size: calc(14 * var(--u)); }
     .title { font-size: calc(140 * var(--u)); white-space: nowrap; }
     .br-m { display: none; }
-    .body { font-size: calc(24 * var(--u)); }
+    .body { max-inline-size: none; font-size: calc(24 * var(--u)); }
     /* Stage pose (shared by Hero, Bangkok Born, The Crack, The Good Part):
        the doughnut sits still here while the sections page past it */
     .slot {

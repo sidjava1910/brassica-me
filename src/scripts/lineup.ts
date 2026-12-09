@@ -7,14 +7,20 @@
  */
 import { gsap } from 'gsap';
 
-const R = 5197;
-const PITCH = 302;
-const TOP = 186;
+/** Arc geometry in frame px (1 frame px = the carousel's --k). Desktop from
+ *  the V5 frame; phones from Mobile V5 / M5 (185:7): items 152m apart, tilting
+ *  ~2° each, Crème Brûlée first at x 96.5 of 390, so a gentler, wider circle. */
+const GEOM = {
+  desktop: { R: 5197, PITCH: 302, TOP: 186, START_X: 267.6 },
+  mobile: { R: 9392, PITCH: 328, TOP: 216, START_X: 507.5 },
+};
+let { R, PITCH, TOP, START_X } = GEOM.desktop;
 const ITEM_W = 302;
 const ITEM_H = 292;
-/** Crème Brûlée (item 0) sits at x = 267.6 in the frame. On phones only ~2
- *  items fit, so it starts centred there, otherwise the landing is off-screen. */
-const startFor = () => R * Math.asin(((window.innerWidth < 1024 ? 720 : 267.6) - 720) / R);
+const startFor = () => {
+  ({ R, PITCH, TOP, START_X } = window.innerWidth < 1024 ? GEOM.mobile : GEOM.desktop);
+  return R * Math.asin((START_X - 720) / R);
+};
 const SPEED = 38; // frame px per second
 
 export type Lineup = {
@@ -29,7 +35,8 @@ export function initLineup(opts: { auto: boolean }): Lineup | null {
   if (!carousel) return null;
   const items = [...carousel.querySelectorAll<HTMLElement>('[data-item]')];
   const n = items.length;
-  const loop = n * PITCH;
+  let START = startFor();
+  let loop = n * PITCH;
   carousel.classList.add('is-arc');
 
   let offset = 0; // arc-length shift, frame px
@@ -39,7 +46,6 @@ export function initLineup(opts: { auto: boolean }): Lineup | null {
   let resumeAt = 0;
   let visible = false;
   const rot: number[] = new Array(n).fill(0);
-  let START = startFor();
 
   const wrap = (s: number) => ((((s + loop / 2) % loop) + loop) % loop) - loop / 2;
 
@@ -124,6 +130,7 @@ export function initLineup(opts: { auto: boolean }): Lineup | null {
 
   window.addEventListener('resize', () => {
     START = startFor();
+    loop = n * PITCH;
     layout();
   });
   layout();

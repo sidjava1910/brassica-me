@@ -2,6 +2,7 @@
 @import "@fontsource/barlow-condensed/600.css";
 @import "@fontsource/barlow-condensed/700.css";
 @import "@fontsource/barlow-condensed/900.css";
+@import "@fontsource/barlow/300.css";
 @import "@fontsource/barlow/400.css";
 @import "@fontsource/barlow/500.css";
 /* Receipt footer: Space Mono (latin) + Cairo for the عربي link */
@@ -32,6 +33,9 @@
 :root {
   --u: min(calc(100vw / 1440), calc(100svh / 1000));
   --gutter: 20px;
+  /* Mobile design unit: the Mobile V5 frames are 390 wide. One Figma px = 1m,
+     scaling with the phone and holding at 600px wide (tablets centre it). */
+  --m: calc(min(100vw, 600px) / 390);
 }
 
 @layer base {
@@ -127,3 +131,6 @@
      travelling layer has decoded (same pixels, so the swap is invisible). */
   .motion .dn-slot:not([data-slot="hero"]):not([data-slot="lineup"]) .dn-layer { display: none; }
 }
+
+/* Mobile nav drawer open: no page scroll behind it */
+html.nav-open, html.nav-open body { overflow: hidden; }
