@@ -538,8 +538,95 @@ function initMotion(lineup: Lineup | null) {
     consumed = true;
     step(dir);
   };
+  // ---------------------------------------------------------------- the pager (phones)
+  // Same rule on touch: one swipe = one stop, however hard the flick. Stops are
+  // each chapter's top, plus its bottom edge when it is taller than the screen
+  // (so nothing is skipped). Below the Lineup's top the page scrolls natively.
+  const mStops = () => {
+    const vh = window.innerHeight;
+    const s: number[] = [];
+    pages.forEach((p, i) => {
+      s.push(p.offsetTop);
+      if (i < last && p.offsetHeight > vh * 1.25) s.push(p.offsetTop + p.offsetHeight - vh);
+    });
+    return s;
+  };
+  const mStep = (dir: number) => {
+    const s = mStops();
+    const y = lenis.targetScroll;
+    const next = dir > 0 ? s.find((v) => v > y + 4) : [...s].reverse().find((v) => v < y - 4);
+    if (next === undefined) return;
+    turning = true;
+    turnEnd = performance.now() + 900;
+    lenis.scrollTo(next, { duration: 0.75, easing: turnEase, force: true, onComplete: () => (turning = false) });
+  };
+  const SWIPE = 28; // px of finger travel that counts as a swipe
+  let tStart = { x: 0, y: 0 };
+  let tDone = false;
+  let tMine = false; // this touch is being paged (so its touchend must not reach Lenis)
+  let tAxis: 'x' | 'y' | null = null;
+  const mobilePager = (deltaY: number, event: WheelEvent | TouchEvent): boolean => {
+    if (html.classList.contains('nav-open')) return true;
+    if (!('touches' in event)) {
+      // a narrow desktop window: wheel pages the same way
+      if (!deltaY) return true;
+      const dir = Math.sign(deltaY);
+      if (!paged(dir)) return true;
+      if (event.cancelable) event.preventDefault();
+      const now = performance.now();
+      if (now - lastEvt > GAP) consumed = false;
+      lastEvt = now;
+      if (!isTurning() && !consumed && Math.abs(deltaY) >= 2) {
+        consumed = true;
+        mStep(dir);
+      }
+      return false;
+    }
+    const t = event.touches[0] ?? event.changedTouches[0];
+    if (event.type === 'touchstart') {
+      tStart = { x: t.clientX, y: t.clientY };
+      tDone = false;
+      tMine = false;
+      tAxis = null;
+      return true;
+    }
+    // Lenis stops any running scroll animation on touchend: keep it away from a page turn
+    if (event.type === 'touchend') return !tMine;
+    const dx = tStart.x - t.clientX;
+    const dy = tStart.y - t.clientY;
+    if (!tAxis && Math.hypot(dx, dy) > 8) tAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (tAxis === 'x') return true; // sideways (carousel) swipes are left alone
+    const dir = Math.sign(dy || deltaY);
+    if (!dir || !paged(dir)) return true;
+    if (event.cancelable) event.preventDefault();
+    tMine = true;
+    if (!tDone && !isTurning() && Math.abs(dy) >= SWIPE) {
+      tDone = true;
+      mStep(dir);
+    }
+    return false;
+  };
+  // after a native fling up out of the free zone, settle on a stop
+  let mSettle = 0;
+  lenis.on('scroll', () => {
+    clearTimeout(mSettle);
+    mSettle = window.setTimeout(() => {
+      if (desktop.matches || isTurning() || lenis.isTouching) return;
+      const y = lenis.scroll;
+      if (y > tops()[last] - 2) return;
+      const s = mStops();
+      const best = s.reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a));
+      if (Math.abs(best - y) > 2) {
+        turning = true;
+        turnEnd = performance.now() + 700;
+        lenis.scrollTo(best, { duration: 0.5, force: true, onComplete: () => (turning = false) });
+      }
+    }, 180);
+  });
+
   pagerHook = ({ deltaY, event }) => {
-    if (!desktop.matches || !deltaY) return true;
+    if (!desktop.matches) return mobilePager(deltaY, event);
+    if (!deltaY) return true;
     const dir = Math.sign(deltaY);
     // mid-turn, every wheel event is held: letting one through would hijack
     // the turn's animation and drop its onComplete
