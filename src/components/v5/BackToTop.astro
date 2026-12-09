@@ -1,0 +1,66 @@
+---
+/**
+ * Back to top: a small round button, fixed bottom-right, shown from Find your favourite
+ * down. It flips colour to stay visible on red or beige sections
+ * (`data-on`, set from v5-motion.ts by the chapter under it). The jump itself
+ * lives in v5-motion.ts: the veil fades in, the page jumps to the hero, the
+ * veil fades out. Scrolling the whole way up instead would run the doughnut
+ * back through every chapter.
+ */
+---
+
+<button class="to-top" type="button" aria-label="Back to top" data-to-top>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+</button>
+<div class="to-top-veil" aria-hidden="true" data-to-top-veil></div>
+
+<style>
+  .to-top {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    inline-size: 48px;
+    block-size: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-red);
+    color: var(--color-beige-light);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 12px;
+    transition: opacity 0.3s, translate 0.3s, visibility 0s 0.3s, background-color 0.25s, color 0.25s;
+  }
+  .to-top.is-shown {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition: opacity 0.3s, translate 0.3s, visibility 0s, background-color 0.25s, color 0.25s;
+  }
+  .to-top[data-on='red'] { background: var(--color-beige-light); color: var(--color-red); }
+  .to-top svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .to-top:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  :global(html.nav-open) .to-top { opacity: 0; visibility: hidden; }
+
+  .to-top-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: var(--color-red);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  @media (min-width: 1024px) {
+    .to-top { right: 32px; bottom: 32px; inline-size: 56px; block-size: 56px; }
+    .to-top svg { inline-size: 24px; block-size: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .to-top, .to-top.is-shown { transition: none; translate: none; }
+  }
+</style>

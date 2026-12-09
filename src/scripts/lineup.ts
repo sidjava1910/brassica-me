@@ -12,7 +12,10 @@ import { gsap } from 'gsap';
  *  ~2° each, Crème Brûlée first at x 96.5 of 390, so a gentler, wider circle. */
 const GEOM = {
   desktop: { R: 5197, PITCH: 302, TOP: 186, START_X: 267.6 },
-  mobile: { R: 9392, PITCH: 328, TOP: 216, START_X: 507.5 },
+  // START_X 720 = the centre: on phones Crème Brûlée lands dead centre, right
+  // under where the doughnut has held still for four screens (the frame had
+  // it at the left edge, half off a 360 screen)
+  mobile: { R: 9392, PITCH: 328, TOP: 216, START_X: 720 },
 };
 let { R, PITCH, TOP, START_X } = GEOM.desktop;
 const ITEM_W = 302;
@@ -42,8 +45,12 @@ export function initLineup(opts: { auto: boolean }): Lineup | null {
   let offset = 0; // arc-length shift, frame px
   let running = false;
   let dragging = false;
-  let velocity = 0;
-  let resumeAt = 0;
+  let pending = false; // a finger moved: lay out on the next frame (one layout per frame, not per event)
+  /** current arc speed, frame px / s. Off the finger it always eases toward
+   *  the auto-scroll speed, so a fling flows straight back into the drift:
+   *  no stop, no pause, no snap. */
+  let vel = 0;
+  let glide: gsap.core.Tween | null = null; // keyboard nudges only
   let visible = false;
   const rot: number[] = new Array(n).fill(0);
 
@@ -65,36 +72,64 @@ export function initLineup(opts: { auto: boolean }): Lineup | null {
   };
 
   // ------------------------------------------------------------ drag / swipe
+  // The finger moves the arc 1:1 (laid out once per frame). On release the
+  // fling speed is averaged over the last ~100 ms (one event's speed is
+  // noise) and handed to `vel`, which the ticker eases into the auto-scroll.
+  const kNow = () => carousel.querySelector<HTMLElement>('.track')!.offsetWidth / 1440;
   let lastX = 0;
-  let lastT = 0;
   let downX = 0;
+  let samples: { t: number; o: number }[] = [];
+  /** offset at which item i sits in the centre (s = 0) */
+  const snapTo = (o: number) => {
+    const i = Math.round((-START - o) / PITCH);
+    return -START - i * PITCH;
+  };
+  const stopGlide = () => {
+    glide?.kill();
+    glide = null; // a killed tween never completes: clear it here, or the drift never comes back
+  };
+  const glideTo = (target: number, dur: number) => {
+    stopGlide();
+    const o = { v: offset };
+    glide = gsap.to(o, {
+      v: target,
+      duration: dur,
+      ease: 'power3.out',
+      onUpdate: () => { offset = o.v; layout(); },
+      onComplete: () => (glide = null),
+    });
+  };
   carousel.addEventListener('pointerdown', (e) => {
     dragging = true;
+    stopGlide();
+    vel = 0;
     downX = lastX = e.clientX;
-    lastT = performance.now();
-    velocity = 0;
+    samples = [{ t: performance.now(), o: offset }];
     carousel.classList.add('is-dragging');
     carousel.setPointerCapture(e.pointerId);
   });
   carousel.addEventListener('pointermove', (e) => {
     if (!dragging) return;
-    const k = carousel.querySelector<HTMLElement>('.track')!.offsetWidth / 1440;
-    const now = performance.now();
-    const dx = (e.clientX - lastX) / k;
-    offset += dx;
-    velocity = (dx / Math.max(1, now - lastT)) * 1000;
+    offset += (e.clientX - lastX) / kNow();
     lastX = e.clientX;
-    lastT = now;
-    layout();
+    const now = performance.now();
+    samples.push({ t: now, o: offset });
+    while (samples.length > 2 && now - samples[0].t > 100) samples.shift();
+    pending = true;
   });
   const end = (e: PointerEvent) => {
     if (!dragging) return;
     dragging = false;
     carousel.classList.remove('is-dragging');
     if (carousel.hasPointerCapture(e.pointerId)) carousel.releasePointerCapture(e.pointerId);
-    resumeAt = performance.now() + 1800;
-    // a tap is not a drag
-    if (Math.abs(e.clientX - downX) < 4) velocity = 0;
+    // a tap is not a drag: the drift just picks up again
+    if (Math.abs(e.clientX - downX) < 4 && Math.abs(offset - samples[0].o) < 4) return;
+    const now = performance.now();
+    const a = samples[0];
+    const b = samples[samples.length - 1];
+    // a finger that stopped before lifting carries no fling
+    const v = now - b.t > 60 ? 0 : ((b.o - a.o) / Math.max(16, b.t - a.t)) * 1000; // frame px / s
+    vel = Math.max(-4000, Math.min(4000, v));
   };
   carousel.addEventListener('pointerup', end);
   carousel.addEventListener('pointercancel', end);
@@ -106,26 +141,27 @@ export function initLineup(opts: { auto: boolean }): Lineup | null {
     const d = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0;
     if (!d) return;
     e.preventDefault();
-    resumeAt = performance.now() + 2500;
-    const o = { v: offset };
-    gsap.to(o, { v: offset + d * PITCH, duration: 0.45, ease: 'power2.out', onUpdate: () => { offset = o.v; layout(); } });
+    vel = 0;
+    glideTo(snapTo(offset + d * PITCH), 0.45);
   });
 
   new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(carousel);
 
   gsap.ticker.add((_t, dt) => {
-    if (!visible || dragging) return;
-    const s = dt / 1000;
-    if (Math.abs(velocity) > 1) {
-      offset += velocity * s;
-      velocity *= Math.pow(0.04, s); // inertia
-      layout();
+    if (dragging) {
+      if (pending) layout();
+      pending = false;
       return;
     }
-    if (opts.auto && running && performance.now() > resumeAt) {
-      offset -= SPEED * s;
-      layout();
-    }
+    if (!visible || glide) return;
+    const s = dt / 1000;
+    const cruise = opts.auto && running ? -SPEED : 0;
+    // ease toward the cruise speed (time constant ~0.5 s): a fling coasts and
+    // blends into the drift; a held-then-released finger drifts off gently
+    vel = cruise + (vel - cruise) * Math.pow(0.15, s);
+    if (Math.abs(vel) < 0.5 && !cruise) return;
+    offset += vel * s;
+    layout();
   });
 
   window.addEventListener('resize', () => {

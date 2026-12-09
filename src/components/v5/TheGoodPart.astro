@@ -47,38 +47,88 @@ const goodMarks = { h: 834, marks: [
   </div>
 </section>
 
+{import.meta.env.DEV && (
+  <!-- Dev-only tuning slider: open the page with ?tune to nudge the halves
+       left/right live. Never ships (import.meta.env.DEV is false in builds). -->
+  <script is:inline>
+    if (new URLSearchParams(location.search).has('tune')) {
+      const shot = document.querySelector('#good-part .shot');
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;z-index:9999;left:12px;right:12px;bottom:84px;padding:12px 14px;border-radius:12px;background:rgba(0,0,0,.82);color:#fff;font:600 15px/1.3 system-ui;';
+      const saved = localStorage.getItem('shot-nudge');
+      const start = saved ?? '-0.047';
+      box.innerHTML = '<div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>Halves: left ↔ right</span><span id="tv"></span></div><input id="tr" type="range" min="-0.15" max="0.1" step="0.001" style="width:100%;height:32px">';
+      document.body.append(box);
+      const tr = box.querySelector('#tr');
+      const tv = box.querySelector('#tv');
+      const set = (v) => {
+        shot.style.setProperty('--shot-nudge', v);
+        const px = parseFloat(getComputedStyle(shot).translate) || 0;
+        tv.textContent = Number(v).toFixed(3) + '  (' + Math.round(px) + 'px)';
+        localStorage.setItem('shot-nudge', v);
+      };
+      tr.value = start;
+      set(start);
+      tr.addEventListener('input', () => set(tr.value));
+      // the page swipes with touch: keep the slider's own drags to itself
+      ['touchstart', 'touchmove', 'touchend', 'wheel'].forEach((t) => box.addEventListener(t, (e) => e.stopPropagation(), { passive: true }));
+    }
+  </script>
+)}
+
 <style>
   /* ---------- mobile: Figma Mobile V5 / M4 The Good Part (185:6) ---------- */
   .stage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-block: calc(48 * var(--m)) calc(40 * var(--m));
-  }
-  .copy {
-    order: 0;
-    position: relative;
-    z-index: 30;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
+    /* Phones share The Crack's frame: the halves photo is
+       placed so its doughnut slot lands exactly on the stage pose, the title
+       takes the same spot as on The Crack, and the line + caption + link are
+       centred under the photo. Rows: above | photo's solid area | rest. */
+    --shot-w: calc(var(--stage-w) / 0.8077); /* its slot is 80.77 % of it */
+    display: grid;
+    /* the halves (drip included) end 0.9 stage widths below the stage top;
+       the copy tucks in just under them, the air goes below */
+    grid-template-rows: var(--stage-top) calc(0.9 * var(--stage-w)) auto auto 1fr;
+    justify-items: center;
+    block-size: 100svh;
     padding-inline: 16px;
     text-align: center;
   }
-  .title { font-size: calc(100 * var(--m)); line-height: 0.88; letter-spacing: -0.01em; white-space: nowrap; }
-  .body { font-weight: 500; font-size: 18px; line-height: 1.35; max-inline-size: 320px; }
+  .copy { display: contents; }
+  /* named, not `.copy > *`: Astro's scoping would lift that above the desktop rules */
+  .title, .body { position: relative; z-index: 30; }
+  .title {
+    grid-row: 1;
+    align-self: end;
+    margin-block-end: var(--stage-title-gap);
+    font-size: var(--stage-title);
+    line-height: 0.88;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  /* phones: set like the Hero's intro line (light, beige, balanced) */
+  .body {
+    grid-row: 3;
+    margin-block-start: 20px;
+    font-weight: 300;
+    font-size: 18px;
+    line-height: 1.4;
+    text-wrap: balance;
+    color: var(--color-beige-light);
+    max-inline-size: 320px;
+  }
 
-  /* Split doughnut 444.6 × 551.76 at (-31, 228): behind a 440 tall spacer,
-     bleeding 55.88 above and below it */
+  /* slot sits at (3.846 %, 20.66 %) of the photo; 20.66 % of its height
+     is 0.2564 of its width (968 / 780) */
   .shot {
-    order: 1;
-    position: relative;
-    left: calc(-3.7 * var(--m));
-    inline-size: calc(444.6 * var(--m));
+    position: absolute;
+    top: calc(var(--stage-top) - 0.2564 * var(--shot-w));
+    left: calc(50% - var(--stage-w) / 2 - 0.03846 * var(--shot-w));
+    inline-size: var(--shot-w);
     aspect-ratio: 780 / 968;
-    margin-block: calc(-55.88 * var(--m));
-    flex: none;
+    /* optical centring: the halves' mass sits 4.7 % of the stage width right
+       of the slot's centre (the custard blob on the left is thin), so nudge
+       the photo left by that much. The doughnut itself stays put. */
+    translate: calc(var(--shot-nudge, -0.047) * var(--stage-w)) 0;
   }
   .money {
     position: absolute;
@@ -95,10 +145,14 @@ const goodMarks = { h: 834, marks: [
     left: 3.846%;
     top: 20.66%;
     inline-size: 80.77%;
+    /* the slot rides inside .shot: undo the photo's optical nudge so the
+       travelling (cracked) doughnut stays exactly on the stage pose */
+    translate: calc(-1 * var(--shot-nudge, -0.047) * var(--stage-w)) 0;
   }
 
   .exit {
-    order: 2;
+    grid-row: 4;
+    margin-block-start: 0;
     position: relative;
     z-index: 30;
     display: flex;
@@ -107,29 +161,31 @@ const goodMarks = { h: 834, marks: [
     gap: 4px;
     text-align: center;
   }
-  .caption { font-size: 18px; color: var(--color-beige); }
+  .caption { font-weight: 300; font-size: 18px; line-height: 1.4; color: var(--color-beige); }
   .dt { display: none; }
-  /* Mobile: underlined link, not the square CTA */
+  /* Mobile: a text link like the Hero's "Find us →" (beige caps), not the square CTA */
   .exit .cta {
     min-block-size: 44px;
     padding: 0;
     background: none;
-    color: var(--color-white);
+    color: var(--color-beige);
     font-size: 18px;
-    line-height: normal;
-    text-decoration: underline;
-    text-decoration-thickness: from-font;
-    text-underline-offset: 0.12em;
+    line-height: 1.4;
+    text-decoration: none;
   }
-  .exit .cta:hover { color: var(--color-beige); }
+  .exit .cta:hover { color: var(--color-white); }
 
   /* ---------- desktop: 1:1 with the 1440 × 1000 frame ---------- */
   @media (min-width: 1024px) {
-    .stage { display: block; min-block-size: calc(1000 * var(--u)); padding: 0; }
+    .stage { display: block; min-block-size: calc(1000 * var(--u)); block-size: auto; padding: 0; }
     .mb { display: none; }
     .dt { display: inline; }
     .copy {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       position: absolute;
+      z-index: 30;
       inset-inline: 0;
       /* bottom edge ~50u above the doughnut (visible top ≈ 425u), same on both
          pages; measured from the top like the doughnut, so tall screens agree */
@@ -139,9 +195,9 @@ const goodMarks = { h: 834, marks: [
       gap: calc(20 * var(--u)); /* same as The Crack */
       padding: 0;
     }
-    .title { font-size: calc(140 * var(--u)); white-space: nowrap; } /* same as The Crack */
+    .title { align-self: auto; margin: 0; font-size: calc(140 * var(--u)); white-space: nowrap; } /* same as The Crack */
     .br-m { display: none; }
-    .body { font-size: calc(24 * var(--u)); max-inline-size: none; }
+    .body { margin: 0; font-weight: 500; line-height: 1.35; text-wrap: wrap; color: inherit; font-size: calc(24 * var(--u)); max-inline-size: none; }
     /* Scaled (767.6 wide) and placed so its doughnut slot lands exactly on
        the stage pose: 620 wide at y 420, centred */
     .shot {
@@ -151,7 +207,9 @@ const goodMarks = { h: 834, marks: [
       left: calc(50% - 383.8 * var(--u));
       aspect-ratio: 780 / 968;
       inline-size: calc(767.6 * var(--u));
+      translate: none;
     }
+    .slot { translate: none; }
     /* bottom-left, clear of the doughnut (as the Hero's intro) */
     /* CTA centred under the halves: drip bottom ≈ 779u, ~48u gap */
     .exit {
@@ -162,6 +220,7 @@ const goodMarks = { h: 834, marks: [
     }
     .exit .caption { display: none; }
     .exit .cta {
+      margin: 0;
       min-block-size: 0;
       background: var(--color-beige);
       color: var(--color-red);

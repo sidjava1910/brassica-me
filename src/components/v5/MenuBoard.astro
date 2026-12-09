@@ -82,7 +82,7 @@ const tabs = menuColumns.flat().sort((a, b) => a.order - b.order);
   /* Category tabs (189:17): sticky, scroll sideways */
   .tabs {
     position: sticky;
-    inset-block-start: 0;
+    inset-block-start: var(--bar-h); /* sticks under the fixed nav bar */
     z-index: 40;
     display: flex;
     gap: 8px;
@@ -141,7 +141,9 @@ const tabs = menuColumns.flat().sort((a, b) => a.order - b.order);
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .rule { inline-size: 48px; block-size: 2px; background: var(--color-red); }
+  /* the rules give way first, so "The menu" never breaks onto two lines */
+  .board-title { white-space: nowrap; }
+  .rule { flex: 0 1 48px; min-inline-size: 12px; inline-size: 48px; block-size: 2px; background: var(--color-red); }
   .cols, .col { display: contents; }
   .content { display: flex; flex-direction: column; gap: 40px; }
   .in-board { order: 0; margin: 0 !important; }
@@ -222,7 +224,7 @@ const tabs = menuColumns.flat().sort((a, b) => a.order - b.order);
     .checker { block-size: calc(16 * var(--u)); background-size: calc(16 * var(--u)) calc(16 * var(--u)); }
     .content { padding: calc(64 * var(--u)) calc(64 * var(--u)) calc(72 * var(--u)); }
     .board-title { gap: calc(24 * var(--u)); font-size: calc(40 * var(--u)); letter-spacing: calc(2 * var(--u)); margin-block-end: calc(32 * var(--u)); }
-    .rule { inline-size: calc(120 * var(--u)); block-size: calc(2 * var(--u)); }
+    .rule { flex: none; inline-size: calc(120 * var(--u)); block-size: calc(2 * var(--u)); }
     .cols { flex-direction: row; gap: calc(64 * var(--u)); }
     .col { gap: calc(48 * var(--u)); }
     .group-title {

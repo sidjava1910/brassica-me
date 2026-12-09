@@ -16,12 +16,17 @@ import { dnLayer, dnSizes } from '../../data/site';
   </div>
 
   <!-- Desktop: centred layout (Figma ALT 161:2), the headline sits behind the
-       doughnut. Phones (Mobile V5 / M2 185:4): copy first, doughnut below. -->
+       doughnut. Phones: the same idea, mirroring the hero so the doughnut
+       never moves between the two: stamps on top, BANGKOK above the doughnut
+       and BORN below it (same width), the doughnut nipping both, copy under.
+       The h2 stays the accessible heading; the two big words are its
+       phone-only visual, so the desktop title is untouched. -->
   <h2 id="bb-title" class="t-black title" data-rise>Bangkok<br class="br-m" /> born</h2>
+  <div class="t-black bw bw-top" aria-hidden="true">Bangkok</div>
+  <div class="t-black bw bw-bot" aria-hidden="true">Born</div>
 
   <div class="body" data-rise>
-    <p>Brioche dough, proofed slow.</p>
-    <p>Made the Bangkok way, every single day.</p>
+    <p>Brioche proofed slow, the Bangkok way.</p>
     <p>Sugar torched by hand, so the top still cracks.</p>
   </div>
 
@@ -31,92 +36,140 @@ import { dnLayer, dnSizes } from '../../data/site';
 </section>
 
 <style>
-  /* ---------- mobile: Figma Mobile V5 / M2 Bangkok Born (185:4) ---------- */
+  /* ---------- mobile: one screen, built around the hero's stage ----------
+     The doughnut slot sits on the exact box the hero's doughnut uses
+     (--stage-* in global.css), so on a swipe the doughnut holds still and the
+     page changes around it. Everything else is placed relative to that box:
+       stamps + flight path  → above BANGKOK
+       BANGKOK               → its baseline just under the doughnut's top
+       BORN                  → its cap top just above the doughnut's bottom
+       copy                  → centred in the space under BORN
+     Type metrics (measured, Barlow Condensed Black, letter-spacing -0.01em,
+     line-height 1): BANGKOK is 3.42 em wide, BORN 1.95 em; caps are 0.708 em
+     tall, cap top 0.192 em and baseline 0.9 em below the line box top. */
   .bb {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-block: calc(24 * var(--m)) calc(64 * var(--m));
+    /* how far the doughnut nips each word: ~28% of BANGKOK's cap height at full
+       width (0.28 × 0.207 × 358 m), tied to the type, not the doughnut size */
+    --ov: calc(20.8 * var(--m));
+    /* BORN tucks further up under the doughnut (its caps are much taller), which
+       lifts the copy into clear view */
+    --ov-bot: calc(44 * var(--m));
+    /* shared width: full width, unless BORN + the copy wouldn't fit below
+       the doughnut (BORN's caps are 0.708 / 1.95 = 0.363 × the width) */
+    --copy: 120px;                           /* the three lines + air */
+    --tw: min(calc(358 * var(--m)), calc((100svh - var(--stage-top) - var(--stage-h) + var(--ov-bot) - var(--copy)) / 0.363));
+    --f1: calc(var(--tw) / 3.42);
+    --f2: calc(var(--tw) / 1.95);
+    --title-top: calc(var(--stage-top) + var(--ov) - 0.708 * var(--f1)); /* BANGKOK cap top */
+    /* stamps scale to whatever room is left between the fixed nav bar and
+       BANGKOK: the route box starts just under the bar (its ink begins ~12 mb
+       in) and the ink ends ~187 mb down, then 20px of air */
+    --route-top: calc(var(--bar-h) - 4px);
+    --mb: clamp(calc(0.45 * var(--m)), calc((var(--title-top) - var(--route-top) - 20px) / 187), var(--m));
+    position: relative;
+    block-size: 100svh;
     overflow: clip;
     color: var(--color-brown);
   }
-  /* BG / Map: 1368 × 950 at (-560, -30) */
+  /* BG / Map, zoomed out: the whole Gulf → South-East Asia region at about
+     the screen's width (was 1368 m wide, India only), so the journey reads:
+     UAE under the Dubai stamp's side, Thailand under Bangkok's. */
   .map {
     position: absolute;
-    left: calc(50% - 755 * var(--m));
-    top: calc(-30 * var(--m));
-    inline-size: calc(1368 * var(--m));
+    left: calc(50% - 57.5%);
+    top: calc(-8 * var(--mb));
+    inline-size: 115%;
     max-inline-size: none;
-    block-size: calc(950 * var(--m));
+    block-size: auto;
+    aspect-ratio: 1440 / 1000;
     pointer-events: none;
   }
   /* Journey: 390 × 210 box; stamps at 0.56 of the desktop stamp */
   .route {
-    position: relative;
-    inline-size: calc(390 * var(--m));
-    block-size: calc(210 * var(--m));
-    flex: none;
+    position: absolute;
+    top: var(--route-top);
+    left: calc(50% - 195 * var(--mb));
+    inline-size: calc(390 * var(--mb));
+    block-size: calc(210 * var(--mb));
   }
-  .route :global(.stamp) { position: absolute; font-size: calc(0.56 * var(--m)); }
-  .route :global(.stamp-a) { left: calc(14.98 * var(--m)); top: calc(38.89 * var(--m)); rotate: 6deg; }
-  .route :global(.stamp-b) { left: calc(275.43 * var(--m)); top: calc(45.38 * var(--m)); rotate: -5deg; }
+  .route :global(.stamp) { position: absolute; font-size: calc(0.56 * var(--mb)); }
+  .route :global(.stamp-a) { left: calc(14.98 * var(--mb)); top: calc(38.89 * var(--mb)); rotate: 6deg; }
+  .route :global(.stamp-b) { left: calc(275.43 * var(--mb)); top: calc(45.38 * var(--mb)); rotate: -5deg; }
   .arc {
     position: absolute;
-    left: calc(70 * var(--m));
-    top: calc(96 * var(--m));
-    inline-size: calc(269.28 * var(--m));
-    block-size: calc(19.147 * var(--m));
+    left: calc(70 * var(--mb));
+    top: calc(96 * var(--mb));
+    inline-size: calc(269.28 * var(--mb));
+    block-size: calc(19.147 * var(--mb));
     max-inline-size: none;
   }
   .mascot {
     position: absolute;
     left: 0;
     top: 0;
-    inline-size: calc(140 * var(--m));
+    inline-size: calc(140 * var(--mb));
     block-size: auto;
     max-inline-size: none;
     rotate: 21.21deg;
     /* Figma pose until the script flies it along the arc */
-    translate: calc(160.5 * var(--m) - 50%) calc(95.9 * var(--m) - 50%);
+    translate: calc(160.5 * var(--mb) - 50%) calc(95.9 * var(--mb) - 50%);
     will-change: transform;
   }
 
+  .br-m { display: none; }
+  /* phones: the h2 is read out but not shown (the .bw words are its visual) */
   .title {
-    position: relative;
-    z-index: 1;
-    align-self: stretch;
-    margin-block-start: calc(32 * var(--m));
-    padding-inline: 16px;
-    font-size: calc(96 * var(--m));
-    line-height: 0.95;
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
     color: var(--color-red);
   }
+  /* narrow phones: the last line of copy wraps, so it needs a fourth line */
+  @media (max-width: 374px) { .bb { --copy: 148px; } }
+  .bw {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    translate: -50% 0;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    color: var(--color-red);
+  }
+  .bw-top { top: calc(var(--stage-top) + var(--ov) - 0.9 * var(--f1)); font-size: var(--f1); }
+  .bw-bot { top: calc(var(--stage-top) + var(--stage-h) - var(--ov-bot) - 0.192 * var(--f2)); font-size: var(--f2); }
+  .slot {
+    position: absolute;
+    z-index: 2;
+    top: var(--stage-top);
+    left: calc(50% - var(--stage-w) / 2);
+    inline-size: var(--stage-w);
+  }
   .body {
-    position: relative;
+    position: absolute;
     z-index: 30;
-    align-self: stretch;
+    inset-inline: 0;
+    top: calc(var(--stage-top) + var(--stage-h) - var(--ov-bot) + 0.708 * var(--f2)); /* BORN's baseline */
+    bottom: 0;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin-block-start: 20px;
-    padding-inline: 16px;
+    justify-content: center;
+    gap: 0; /* one sentence per line: read as one block, not two paragraphs */
+    padding: 8px 16px;
+    text-align: center;
+    text-wrap: balance;
     font-weight: 500;
     font-size: 18px;
     line-height: 1.4;
   }
-  .slot {
-    position: relative;
-    z-index: 2;
-    inline-size: calc(324 * var(--m));
-    margin-block-start: calc(32 * var(--m));
-    flex: none;
-  }
-  @media (min-width: 600px) {
-    .title, .body { align-self: center; inline-size: calc(390 * var(--m)); }
-  }
 
   /* ---------- desktop: 1:1 with the 1440 × 1000 frame ---------- */
   @media (min-width: 1024px) {
+    .bw { display: none; }
     .bb { display: block; block-size: 100svh; min-block-size: calc(1000 * var(--u)); padding: 0; }
     .map {
       left: 50%;
@@ -130,10 +183,16 @@ import { dnLayer, dnSizes } from '../../data/site';
     .route {
       margin: 0;
       position: absolute;
-      inset-block-start: 0;
+      inset-block-start: calc(78 * var(--u)); /* below the fixed nav bar */
       left: calc(50% - 720 * var(--u));
       inline-size: calc(1440 * var(--u));
       block-size: calc(320 * var(--u));
+      /* clear the fixed nav bar (76 u): the plane's ink starts ~10 u down,
+         the stamps end at ~264 u, just above BANGKOK BORN's caps. At 0.75
+         from the top centre, moved down 78 u, the plane clears the bar and the
+         stamps still end above the caps (~276 u). */
+      transform-origin: 50% 0;
+      scale: 0.75; /* GSAP (data-move) folds this into its transform, keeps it */
     }
     .route :global(.stamp) { font-size: var(--u); }
     /* Rotated boxes: Dubai (108.85, 46.07) 202.29 × 247.86, Bangkok (1110.7, 59.43) 198.6 × 245.14 */
@@ -156,9 +215,13 @@ import { dnLayer, dnSizes } from '../../data/site';
       position: absolute;
       inset-inline: 0;
       inset-block-start: calc(262 * var(--u));
+      top: calc(262 * var(--u));
       margin: 0;
       padding: 0;
       inline-size: auto;
+      block-size: auto;
+      overflow: visible;
+      clip-path: none;
       text-align: center;
       font-size: calc(225 * var(--u));
       line-height: 1;
@@ -170,14 +233,19 @@ import { dnLayer, dnSizes } from '../../data/site';
       position: absolute;
       margin: 0;
       inset-block-start: calc(420 * var(--u));
+      top: calc(420 * var(--u));
       left: calc(50% - 310 * var(--u));
       inline-size: calc(620 * var(--u));
     }
     /* Copy: bottom-left, last line ends at y 920 */
     .body {
       position: absolute;
-      inset-inline-start: calc(80 * var(--u));
+      inset-inline: calc(80 * var(--u)) auto;
+      top: auto;
       inset-block-end: calc(50% - 420 * var(--u));
+      display: flex;
+      justify-content: flex-start;
+      text-align: start;
       gap: calc(6 * var(--u));
       margin: 0;
       padding: 0;

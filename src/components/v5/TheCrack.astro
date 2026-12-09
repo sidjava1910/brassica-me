@@ -34,23 +34,23 @@ const crackMarks = { h: 761, marks: [
 
 <style>
   /* ---------- mobile: Figma Mobile V5 / M3 The Crack (185:5) ---------- */
+  /* Phones: the doughnut holds the stage pose (same box as the Hero and
+     Bangkok Born), the title sits in the band above it, the line + sound
+     toggle are centred in the space below. Rows: above | doughnut | rest. */
   .stage {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-block: calc(48 * var(--m));
-  }
-  .copy {
-    position: relative;
-    z-index: 30;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
+    display: grid;
+    grid-template-rows: var(--stage-top) var(--stage-h) 1fr auto auto 1fr;
+    justify-items: center;
+    block-size: 100svh;
     padding-inline: 16px;
     text-align: center;
   }
+  .copy { display: contents; }
+  /* named, not `.copy > *`: Astro's scoping would lift that above the desktop rules */
+  .title, .body, .hint { position: relative; z-index: 30; }
   .hint {
+    grid-row: 5;
+    margin-block-start: 4px;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -63,23 +63,31 @@ const crackMarks = { h: 761, marks: [
   .hint:hover, .hint[aria-pressed='true'] { color: var(--color-white); }
   .hint img { inline-size: 16.75px; block-size: 14px; }
   .title {
-    font-size: calc(100 * var(--m));
+    grid-row: 1;
+    align-self: end;
+    margin-block-end: var(--stage-title-gap);
+    font-size: var(--stage-title);
     line-height: 0.88;
     letter-spacing: -0.01em;
     white-space: nowrap;
   }
-  .body { max-inline-size: 320px; font-weight: 500; font-size: 18px; line-height: 1.35; }
+  .body { grid-row: 4; max-inline-size: 320px; font-weight: 500; font-size: 18px; line-height: 1.35; }
   .slot {
-    inline-size: calc(326 * var(--m));
-    margin-block-start: calc(24 * var(--m));
-    flex: none;
+    position: absolute;
+    top: var(--stage-top);
+    left: calc(50% - var(--stage-w) / 2);
+    inline-size: var(--stage-w);
   }
 
   /* ---------- desktop: 1:1 with the 1440 × 1000 frame ---------- */
   @media (min-width: 1024px) {
-    .stage { display: block; min-block-size: calc(1000 * var(--u)); padding: 0; }
+    .stage { display: block; min-block-size: calc(1000 * var(--u)); block-size: auto; padding: 0; }
     .copy {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       position: absolute;
+      z-index: 30;
       inset-inline: 0;
       /* bottom edge ~50u above the doughnut (visible top ≈ 425u), same on both
          pages; measured from the top like the doughnut, so tall screens agree */
@@ -97,13 +105,14 @@ const crackMarks = { h: 761, marks: [
       margin-inline: auto;
       inline-size: fit-content;
       gap: calc(8 * var(--u));
+      margin-block-start: 0;
       min-block-size: 0;
       padding: 0;
       font-size: calc(16 * var(--u));
       line-height: calc(19 * var(--u));
     }
     .hint img { inline-size: calc(16.75 * var(--u)); block-size: calc(14 * var(--u)); }
-    .title { font-size: calc(140 * var(--u)); white-space: nowrap; }
+    .title { align-self: auto; margin: 0; font-size: calc(140 * var(--u)); white-space: nowrap; }
     .br-m { display: none; }
     .body { max-inline-size: none; font-size: calc(24 * var(--u)); }
     /* Stage pose (shared by Hero, Bangkok Born, The Crack, The Good Part):

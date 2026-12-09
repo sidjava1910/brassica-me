@@ -38,13 +38,19 @@ import { flavours, dnLayer, links } from '../../data/site';
 <style>
   /* ---------- mobile: Figma Mobile V5 / M5 Lineup (185:7) ---------- */
   .lineup {
-    /* carousel unit: 1 desktop frame px; a 302 item is 140m on phones */
-    --k: calc(var(--m) * 140 / 302);
+    /* Phones: one screen. The carousel takes what the title, line and button
+       leave: an item is 140 m on short phones, up to 210 m on tall ones
+       (the frame's 140 m left a hole on anything taller than 640). */
+    --item: clamp(calc(140 * var(--m)), calc((100svh - 488px) * 0.75), calc(210 * var(--m)));
+    /* carousel unit: 1 desktop frame px; a 302 item is --item wide */
+    --k: calc(var(--item) / 302);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: calc(32 * var(--m));
-    padding-block: calc(64 * var(--m));
+    justify-content: space-between;
+    block-size: 100svh;
+    /* top clears the fixed nav bar, bottom the back-to-top button */
+    padding-block: calc(var(--bar-h) + 20px) 80px;
     overflow: clip;
     color: var(--color-brown);
   }
@@ -142,7 +148,7 @@ import { flavours, dnLayer, links } from '../../data/site';
 
   /* JS on: items ride the arc */
   .carousel:global(.is-arc) {
-    block-size: calc(200 * var(--m));
+    block-size: calc(var(--item) * 200 / 140); /* the frame's 200 m box for 140 m items */
     cursor: grab;
   }
   .carousel:global(.is-arc.is-dragging) { cursor: grabbing; }
@@ -172,6 +178,7 @@ import { flavours, dnLayer, links } from '../../data/site';
       /* ends where the old CTA sat, so the menu follows straight on */
       block-size: calc(802 * var(--u));
       min-block-size: 0;
+      justify-content: normal;
       padding: 0;
     }
     .more { display: none; }

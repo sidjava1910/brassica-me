@@ -7,9 +7,12 @@
  * while everything else slides past it; it only leaves to land in the Lineup.
  * Below the Lineup the page scrolls freely.
  *
- * Phones (until the mobile pass): the doughnut travels between the chapters'
- * [data-slot] boxes: while chapter N+1 scrolls in, it eases from slot N to
- * slot N+1, then rides along with slot N+1. The crack and the split are short timed animations
+ * Phones: Hero ⇄ Bangkok Born ⇄ The Crack ⇄ The Good Part are swaps, not
+ * scrolls: the doughnut holds still (all four slots sit on the same --stage-*
+ * box), the copy fades out, the background turns, the page jumps in one frame
+ * and the new copy rises in (see mSwap). Only into the Lineup does the
+ * doughnut travel: it eases from the stage to the carousel slot as the Lineup
+ * scrolls in. The crack and the split are short timed animations
  * (~1.2s) fired when their chapter arrives, not scrubbed. Transforms + opacity
  * only. With prefers-reduced-motion the page is plain (no .motion class).
  */
@@ -29,10 +32,22 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const easeInOut = gsap.parseEase('power2.inOut');
 
 // ------------------------------------------------------------------ crack sound
-// Muted by default. Synthesised (short filtered noise + clicks) until we get a
-// real recording. Tapping the hint turns it on and replays the crack.
-let soundOn = false;
+// Synthesised (short filtered noise + clicks) until we get a real recording.
+// Desktop: muted by default, the hint turns it on and replays the crack.
+// Phones: on by default (the crack is something you do, with a tap or a
+// swipe), and the hint mutes it.
+let soundOn = !matchMedia('(min-width: 1024px)').matches;
 let audio: AudioContext | null = null;
+// Browsers only let audio start inside a tap / touchend. Swipes fire on
+// touchmove, so unlock the context on any earlier touch (you've swiped twice
+// to reach The Crack) and keep it ready.
+const unlockAudio = () => {
+  if (!soundOn) return;
+  audio ??= new AudioContext();
+  if (audio.state !== 'running') audio.resume();
+};
+addEventListener('touchend', unlockAudio, { passive: true, capture: true });
+addEventListener('click', unlockAudio, { capture: true });
 function crackSound() {
   if (!soundOn) return;
   audio ??= new AudioContext();
@@ -62,6 +77,11 @@ function crackSound() {
 
 let replayCrack: (() => void) | null = null;
 document.querySelectorAll<HTMLButtonElement>('[data-sound-toggle]').forEach((btn) => {
+  if (soundOn) {
+    btn.setAttribute('aria-pressed', 'true');
+    const label = $('[data-sound-label]', btn);
+    if (label) label.textContent = 'Sound on';
+  }
   btn.addEventListener('click', () => {
     soundOn = !soundOn;
     btn.setAttribute('aria-pressed', String(soundOn));
@@ -93,13 +113,21 @@ function initMotion(lineup: Lineup | null) {
   // In-page links: desktop pages go through the pager (so their copy rises
   // and the crack/crossfade state follows); anything else scrolls freely.
   let goPage: (el: HTMLElement) => boolean = () => false;
+  /** Phones: the plane flies in from Bangkok as Bangkok Born swaps in (set below). */
+  let flyIn = () => {};
   document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
     a.addEventListener('click', (e) => {
       const id = a.getAttribute('href')!;
       const el = id.length > 1 ? document.querySelector<HTMLElement>(id) : null;
       if (el) {
         e.preventDefault();
-        if (!goPage(el)) lenis.scrollTo(el, { force: true });
+        if (!goPage(el)) {
+          // free-scrolling sections land below the fixed bar; full-screen ones fill the screen
+          const free = chapters.indexOf(el) < 0 || chapters.indexOf(el) > 4;
+          // the SLIM bar's height (it may still be full-size if we start on the hero)
+          const bar = desktop.matches ? 76 * Math.min(innerWidth / 1440, innerHeight / 1000) : 56;
+          lenis.scrollTo(el, { force: true, offset: free ? -bar : 0 });
+        }
       }
     }),
   );
@@ -149,6 +177,9 @@ function initMotion(lineup: Lineup | null) {
   // halves are upright, as in the frames.
   let angle = 0;
   let spinMix = 1;
+  /** Phones: a swap into/out of The Crack has no scroll to blend the spin out
+   *  over, so it tweens this instead (-1 = follow the scroll). */
+  const upright = { v: -1 };
   let spinning = false;
   gsap.ticker.add((_t, dt) => {
     if (spinning && spinMix >= 0.999) angle = (angle + dt * 0.0045) % 360; // ~80s a turn
@@ -204,7 +235,7 @@ function initMotion(lineup: Lineup | null) {
         at = { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), w: lerp(a.w, b.w, e), r: lerp(a.r, b.r, e) };
       }
     }
-    spinMix = 1 - easeInOut(pCrack);
+    spinMix = 1 - easeInOut(upright.v >= 0 ? upright.v : pCrack);
 
     // reassemble out of the money shot, then hand over to the carousel still
     const q = clamp01(pLand / 0.3);
@@ -264,7 +295,7 @@ function initMotion(lineup: Lineup | null) {
   const crackTl = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' } });
   crackTl
     .to(spin, { scale: 0.97, duration: 0.12, ease: 'power2.in' }, 0)
-    .add(() => crackSound(), 0.12)
+    .add(() => !crackTl.reversed() && crackSound(), 0.12) // not when it un-cracks
     .to(lCracked, { opacity: 1, duration: 0.06, ease: 'none' }, 0.12)
     .to(spin, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.45)' }, 0.12);
   shards.forEach((s, i) => {
@@ -283,8 +314,9 @@ function initMotion(lineup: Lineup | null) {
       .to(s.el, { opacity: 0, duration: 0.25, ease: 'none' }, at + 0.8);
   });
 
-  // Desktop: The Crack arrives whole; it cracks on a tap or on the next
-  // swipe down (that swipe is spent on the crack, the one after turns the page).
+  // The Crack arrives whole; it cracks on a tap or on the next swipe down
+  // (that swipe is spent on the crack, the one after turns the page).
+  // Same on phones and desktop.
   let cracked = false;
   const crack = () => {
     if (cracked) return;
@@ -299,15 +331,15 @@ function initMotion(lineup: Lineup | null) {
     crackTl.timeScale(2.5).reverse();
   };
   chapters[2].classList.add('is-whole');
-  chapters[2].addEventListener('click', () => {
-    if (desktop.matches && Math.abs(lenis.scroll - chapters[2].offsetTop) < 4) crack();
+  chapters[2].addEventListener('click', (e) => {
+    if ((e.target as Element).closest('[data-sound-toggle]')) return; // the hint has its own job
+    if (Math.abs(lenis.scroll - chapters[2].offsetTop) < 4) crack();
   });
-  // Phones: the crack plays as the chapter arrives
+  // Phones: back up past The Crack makes it whole again
   ScrollTrigger.create({
     trigger: chapters[2],
     start: `top ${LAND * 100}%`,
     end: 'max',
-    onEnter: () => !desktop.matches && crack(),
     onLeaveBack: () => !desktop.matches && uncrack(),
   });
   replayCrack = () => {
@@ -551,11 +583,71 @@ function initMotion(lineup: Lineup | null) {
     });
     return s;
   };
+  /**
+   * Phones, Hero ⇄ Bangkok Born ⇄ The Crack ⇄ The Good Part. The doughnut never
+   * moves: every slot sits on the same box. Everything else on the page we're
+   * leaving fades out (the background starts turning at the same time), the
+   * scroll jumps one page in a single frame while nothing is moving, and the
+   * new page's parts rise in. The crack / the split then play off their
+   * ScrollTriggers, as they would after a scroll.
+   */
+  const SWAPS = 4; // chapters 0–3 swap; the Lineup scrolls in
+  const swapParts = (i: number) => {
+    const root = chapters[i].querySelector<HTMLElement>(':scope > .pin-stage') ?? chapters[i];
+    // the doughnut and the halves photo are the doughnut: they never fade
+    return [...root.querySelectorAll<HTMLElement>(':scope > *, :scope > .copy > *')].filter(
+      (e) => !e.matches('[data-slot], .drawer, .shot, .copy, .nav-bar'),
+    );
+  };
+  const mSwap = (fromI: number, to: number) => {
+    const from = swapParts(fromI);
+    const into = swapParts(to);
+    const down = to > fromI;
+    // the spin settles upright on the way into The Crack, resumes on the way out
+    if (to >= 2 !== fromI >= 2) {
+      gsap.killTweensOf(upright);
+      upright.v = to >= 2 ? 0 : 1;
+      gsap.to(upright, { v: to >= 2 ? 1 : 0, duration: 0.6, ease: 'none', onComplete: () => (upright.v = -1) });
+    }
+    turning = true;
+    turnEnd = performance.now() + 1600;
+    gsap.killTweensOf([...from, ...into]);
+    bg.style.backgroundColor = colours[chapters[to].dataset.bg!]; // 0.35s CSS transition
+    gsap.to(from, {
+      autoAlpha: 0,
+      y: down ? -16 : 16,
+      duration: 0.3,
+      ease: 'power2.in',
+      stagger: 0.025,
+      onComplete: () => {
+        lenis.scrollTo(tops()[to], { immediate: true, force: true });
+        gsap.set(from, { clearProps: 'opacity,visibility,transform' }); // off screen now
+        if (fromI === 0 && to === 1) flyIn();
+        // from(), not fromTo(): each part fades back to its OWN opacity (the B
+        // pattern is a faint 0.07; forcing 1 flashed it solid on the way up)
+        gsap.from(into, {
+          autoAlpha: 0,
+          y: down ? 24 : -16,
+          duration: 0.6,
+          ease: 'power3.out',
+          stagger: 0.06,
+          clearProps: 'opacity,visibility,transform',
+          onComplete: () => (turning = false),
+        });
+      },
+    });
+  };
   const mStep = (dir: number) => {
     const s = mStops();
     const y = lenis.targetScroll;
     const next = dir > 0 ? s.find((v) => v > y + 4) : [...s].reverse().find((v) => v < y - 4);
     if (next === undefined) return;
+    const T = tops();
+    const at = T.findIndex((t) => Math.abs(y - t) < 4);
+    // a whole doughnut on The Crack: the swipe down cracks it instead of turning
+    if (at === 2 && dir > 0 && !cracked) return crack();
+    const to = T.indexOf(next);
+    if (at >= 0 && at < SWAPS && to >= 0 && to < SWAPS && Math.abs(to - at) === 1) return mSwap(at, to);
     turning = true;
     turnEnd = performance.now() + 900;
     lenis.scrollTo(next, { duration: 0.75, easing: turnEase, force: true, onComplete: () => (turning = false) });
@@ -661,7 +753,14 @@ function initMotion(lineup: Lineup | null) {
     return false;
   };
   goPage = (el) => {
-    if (!desktop.matches) return false;
+    if (!desktop.matches) {
+      const T = tops();
+      const y = lenis.scroll;
+      const at = T.findIndex((t) => Math.abs(y - t) < 4);
+      const to = chapters.indexOf(el);
+      if (at >= 0 && at < SWAPS && to >= 0 && to < SWAPS && Math.abs(to - at) === 1) return mSwap(at, to), true;
+      return false;
+    }
     const i = pages.indexOf(el);
     if (i >= 0) {
       turnTo(i);
@@ -712,6 +811,60 @@ function initMotion(lineup: Lineup | null) {
   });
   if (desktop.matches && window.scrollY < tops()[last] - 2) turnTo(nearest(window.scrollY), true);
 
+  // ---------------------------------------------------------------- back to top
+  // Shown from Find your favourite down. A veil in the hero's red covers the
+  // jump, so the doughnut never replays every chapter on the way up.
+  const toTop = $<HTMLButtonElement>('[data-to-top]');
+  const veil = $<HTMLElement>('[data-to-top-veil]');
+  if (toTop && veil) {
+    const sync = () => {
+      // from Find your favourite on: the swiped screens above are one swipe
+      // apart anyway, and their bottom copy runs full width under the button
+      toTop.classList.toggle('is-shown', lenis.scroll > chapters[4].offsetTop - 10);
+      // colour of the chapter under the button
+      const r = toTop.getBoundingClientRect();
+      const under = document
+        .elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        .find((e) => e !== toTop && !toTop.contains(e))
+        ?.closest<HTMLElement>('.chapter[data-bg]');
+      if (under) toTop.dataset.on = under.dataset.bg!;
+    };
+    lenis.on('scroll', sync);
+    addEventListener('resize', sync);
+    sync();
+    let jumping = false;
+    // the logo goes home: on the home page that's the same jump
+    document.querySelectorAll<HTMLAnchorElement>('.nav .logo, .drawer .logo').forEach((logo) =>
+      logo.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (lenis.scroll > 8) toTop.click();
+      }),
+    );
+    toTop.addEventListener('click', () => {
+      if (jumping) return;
+      jumping = true;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      gsap.to(veil, {
+        autoAlpha: 1,
+        duration: reduce ? 0 : 0.3,
+        ease: 'power2.in',
+        onComplete: () => {
+          if (desktop.matches) turnTo(0, true);
+          else lenis.scrollTo(0, { immediate: true, force: true });
+          bg.style.backgroundColor = colours.red;
+          ScrollTrigger.update();
+          // a frame for the doughnut and the triggers to settle under the veil
+          requestAnimationFrame(() => {
+            gsap.to(veil, { autoAlpha: 0, duration: reduce ? 0 : 0.5, ease: 'power2.out', onComplete: () => (jumping = false) });
+            if (!desktop.matches && !reduce)
+              gsap.from(swapParts(0), { autoAlpha: 0, y: -16, duration: 0.6, ease: 'power3.out', stagger: 0.06, delay: 0.1, clearProps: 'opacity,visibility,transform' });
+            toTop.blur();
+          });
+        },
+      });
+    });
+  }
+
   // ---------------------------------------------------------------- the other elements move
   // While a page turns, its copy rides a little slower than the page coming in
   // and a little faster going out, fading at the ends: layers moving past the
@@ -747,12 +900,19 @@ function initMotion(lineup: Lineup | null) {
     });
     let visible = false;
     new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(story);
+    // After a swap the page doesn't scroll, so the flight is a short tween that
+    // ends exactly where the scroll-driven pose takes over (t = 0.5 at rest).
+    const fly = { t: -1 };
+    flyIn = () => {
+      visible = true;
+      gsap.fromTo(fly, { t: 0.95 }, { t: 0.5, duration: 1.4, ease: 'power2.out', delay: 0.15, onComplete: () => (fly.t = -1) });
+    };
     gsap.ticker.add(() => {
       if (!visible) return;
       const vh = window.innerHeight;
       const s = story.getBoundingClientRect();
       const p = clamp01((vh - s.top) / (vh + s.height));
-      const t = 1 - p; // Bangkok (right) → Dubai (left)
+      const t = fly.t >= 0 ? fly.t : 1 - p; // Bangkok (right) → Dubai (left)
       const a = arc.getBoundingClientRect();
       const o = route.getBoundingClientRect();
       const kx = a.width / 751;

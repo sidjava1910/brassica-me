@@ -16,6 +16,9 @@ const heroMarks = { h: 856.67, marks: [
 <section id="top" class="chapter hero" data-bg="red" data-chapter="hero">
   <SubmarkPattern mobile={heroMarks} />
 
+  <!-- Fixed to the top of every section. On the hero it looks as it always
+       did; once you scroll it slims to a solid red bar (html.nav-compact). -->
+  <div class="nav-bar" data-nav-bar>
   <header class="nav">
     <nav class="nav-links t-ui" aria-label="Primary">
       <a href={links.lineup}>Doughnuts</a>
@@ -35,6 +38,7 @@ const heroMarks = { h: 856.67, marks: [
     </div>
   </header>
   <div class="checker strip" aria-hidden="true"></div>
+  </div>
 
   <!-- Figma: M1 Hero — Nav open (188:811). Phones only. -->
   <div id="nav-drawer" class="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
@@ -69,9 +73,9 @@ const heroMarks = { h: 856.67, marks: [
   </div>
 
   <div class="foot">
-    <p class="intro" data-move>Torched-to-order crème brûlée doughnuts,<br /> straight from Bangkok.<span class="dt"> Now at Global Village.</span></p>
+    <p class="intro" data-move>Torched-to-order<span class="dt"> crème brûlée doughnuts</span>,<br /> straight from Bangkok.<span class="dt"> Now at Global Village.</span></p>
     <a href={links.order} class="cta" data-move>Order now</a>
-    <p class="where t-ui" data-move><a href={links.findUs}>Global Village · Open daily<br />Find us →</a></p>
+    <p class="where t-ui" data-move><a href={links.findUs}>Global Village · Open daily<span class="where-sep"> · </span><br class="where-br" />Find us →</a></p>
   </div>
 </section>
 
@@ -88,6 +92,10 @@ const heroMarks = { h: 856.67, marks: [
     (open ? closeBtn : openBtn).focus({ preventScroll: true });
   };
   openBtn.addEventListener('click', () => set(true));
+  // the bar slims once the hero is left (plain scroll event: works with or without motion)
+  const compact = () => document.documentElement.classList.toggle('nav-compact', window.scrollY > 8);
+  addEventListener('scroll', compact, { passive: true });
+  compact();
   closeBtn.addEventListener('click', () => set(false));
   drawer.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => set(false)));
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) set(false); });
@@ -97,11 +105,22 @@ const heroMarks = { h: 856.67, marks: [
 <style>
   /* ---------- mobile: Figma Mobile V5 / M1 Hero (185:3), 390 wide ---------- */
   .hero {
+    /* --mh / --mt (fit-to-screen units) live in global.css: Bangkok Born
+       uses them too, to put its doughnut on exactly the same pixels. */
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-block-end: calc(48 * var(--m));
+    padding-block-end: calc(48 * var(--mh));
+    /* the fixed bar's footprint on the hero: nav (12 + logo 48.72 + 12) + strip 16 */
+    padding-block-start: calc(24px + 128px * 89.67 / 235.6 + 16px);
+    min-block-size: 100svh; /* tall phones cap the scaling: never let the next page peek in */
     overflow: clip;
+  }
+  .nav-bar {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 45;
   }
   .nav {
     position: relative;
@@ -137,7 +156,12 @@ const heroMarks = { h: 856.67, marks: [
     block-size: 44px;
     cursor: pointer;
   }
-  .strip { position: relative; z-index: 1; align-self: stretch; }
+  .strip { position: relative; z-index: 1; transition: opacity 0.25s; }
+  .nav, .logo { transition: background-color 0.3s, padding 0.3s, inline-size 0.3s, block-size 0.3s, inset-block-start 0.3s; }
+  /* slim: 56px solid red, smaller logo, no checker */
+  :global(html.nav-compact) .nav { background: var(--color-red); padding-block: 6px; }
+  :global(html.nav-compact) .logo { inline-size: 96px; }
+  :global(html.nav-compact) .strip { opacity: 0; pointer-events: none; }
 
   /* Drawer (188:811) */
   .drawer {
@@ -198,14 +222,14 @@ const heroMarks = { h: 856.67, marks: [
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: calc(8 * var(--m));
-    margin-block-end: calc(-54 * var(--m));
-    padding: calc(32 * var(--m)) 16px 0;
+    gap: calc(8 * var(--mt));
+    margin-block-end: calc(-54 * var(--mh));
+    padding: calc(32 * var(--mt)) 16px 0;
     text-align: center;
     color: var(--color-white);
     white-space: nowrap;
   }
-  .lead { font-size: calc(30 * var(--m)); line-height: 1; letter-spacing: 0.08em; }
+  .lead { font-size: calc(30 * var(--mt)); line-height: 1; letter-spacing: 0.08em; }
   .nw { white-space: nowrap; }
   .display {
     display: flex;
@@ -214,13 +238,13 @@ const heroMarks = { h: 856.67, marks: [
     line-height: 0.85;
     letter-spacing: -0.01em;
   }
-  .d1 { font-size: calc(72 * var(--m)); margin-block-end: calc(-9 * var(--m)); }
-  .d2 { font-size: calc(153.5 * var(--m)); }
+  .d1 { font-size: calc(72 * var(--mt)); margin-block-end: calc(-9 * var(--mt)); }
+  .d2 { font-size: calc(153.5 * var(--mt)); }
 
   .slot {
     position: relative;
     z-index: 20;
-    inline-size: calc(328 * var(--m));
+    inline-size: calc(328 * var(--mh));
     flex: none;
   }
 
@@ -234,13 +258,14 @@ const heroMarks = { h: 856.67, marks: [
     align-self: stretch;
     max-inline-size: calc(390 * var(--m));
     margin-inline: auto;
-    padding: 8px 16px 0;
+    padding: 20px 16px 0;
     text-align: center;
   }
   .intro {
     font-weight: 300;
     font-size: 18px;
     line-height: 1.4;
+    text-wrap: balance;
     color: var(--color-beige-light);
   }
   .intro br, .intro .dt { display: none; }
@@ -257,11 +282,17 @@ const heroMarks = { h: 856.67, marks: [
     color: var(--color-beige);
   }
   .where a:hover, .nav a:hover { color: var(--color-white); }
+  /* phones: one line, "Global Village · Open daily · Find us →". Its 44px tap
+     box centres the text, which left a wide visual gap under the button: pull
+     it up so the text sits ~20px below the button (tap target unchanged). */
+  .where-br { display: none; }
+  .where { margin-block-start: -12px; }
 
   /* ---------- desktop: 1:1 with the 1440 × 1000 frame ---------- */
   @media (min-width: 1024px) {
     .hero { display: block; block-size: 100svh; min-block-size: calc(1000 * var(--u)); padding: 0; }
     .menu-btn, .drawer { display: none; }
+    .nav-bar { block-size: 0; }
     .lang { display: inline; }
     .order { display: inline; block-size: auto; padding: 0; }
     .d1, .d2 { font-size: inherit; margin: 0; }
@@ -302,6 +333,12 @@ const heroMarks = { h: 856.67, marks: [
       line-height: calc(22 * var(--u));
     }
     .strip { position: absolute; inset-inline: 0; inset-block-start: calc(122 * var(--u)); }
+    .nav-links, .nav-end { transition: inset-block-start 0.3s; }
+    /* slim: 76 u bar, logo 120 u, links centred in it */
+    :global(html.nav-compact) .nav { block-size: calc(76 * var(--u)); padding: 0; }
+    :global(html.nav-compact) .logo { inline-size: calc(120 * var(--u)); inset-block-start: calc(15 * var(--u)); }
+    :global(html.nav-compact) .nav-links,
+    :global(html.nav-compact) .nav-end { inset-block-start: calc(27 * var(--u)); }
 
     .headline {
       position: absolute;
@@ -349,8 +386,11 @@ const heroMarks = { h: 856.67, marks: [
       font-size: calc(20 * var(--u));
       line-height: calc(24 * var(--u));
     }
+    .where-br { display: inline; }
+    .where-sep { display: none; }
     .where {
       display: block;
+      margin: 0;
       min-block-size: 0;
       padding: 0;
       text-align: end;

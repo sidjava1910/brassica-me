@@ -36,6 +36,30 @@
   /* Mobile design unit: the Mobile V5 frames are 390 wide. One Figma px = 1m,
      scaling with the phone and holding at 600px wide (tablets centre it). */
   --m: calc(min(100vw, 600px) / 390);
+  /* Fit the hero to the real screen, not the 857-tall Figma frame: a phone
+     with its browser bars shows ~640–800. The nav (89) and copy/CTA/link
+     (182) stay fixed. The rest shrinks: --mh for the doughnut and the air
+     (296 m), --mt for the headline (252 m), which gives up only half as
+     much so the type keeps its punch. Solve 271 + 252·mt + 296·mh = 100svh
+     with mt = (m + mh) / 2  →  mh = (100svh − 271 − 126·m) / 422.
+     Tall phones hit the cap and get the frame 1:1. */
+  --mh: clamp(calc(0.5 * var(--m)), calc((100svh - 271px - 126 * var(--m)) / 422), var(--m));
+  --mt: calc((var(--m) + var(--mh)) / 2);
+  /* The phone "stage": where the doughnut sits in the hero, measured from the
+     top of the section. Bangkok Born puts its slot on the same box, so the
+     doughnut holds still while the page swaps around it. Hero headline block
+     = 252.7 mt (32 pad + 30 lead + 8 gap + 52.2 + 130.5 display), minus the
+     54 mh overlap; slot is 328 × 301.95 mh. */
+  --stage-top: calc(89px + 252.7 * var(--mt) - 54 * var(--mh));
+  --stage-w: calc(328 * var(--mh));
+  --stage-h: calc(301.95 * var(--mh));
+  /* Listen closely / The good part: two-line title in the band above the
+     stage (32px top air + --stage-title-gap), at most the 100 m of the frames */
+  --stage-title-gap: 32px;
+  /* height of the slim fixed nav bar (Hero.astro): content near the top of a
+     section clears it */
+  --bar-h: 56px;
+  --stage-title: min(calc(100 * var(--m)), calc((var(--stage-top) - var(--bar-h) - 12px - var(--stage-title-gap)) / 1.76));
 }
 
 @layer base {
@@ -107,11 +131,17 @@
   .chapter[data-bg="red"] { background: var(--color-red); }
   .chapter[data-bg="beige"] { background: var(--color-beige-light); }
   .motion .chapter { background: transparent; }
+  /* Below the Lineup the page scrolls freely, so there each chapter paints
+     its own colour and the edge between two colours scrolls with the page.
+     On the shared fixed layer the WHOLE screen flipped red/beige the moment
+     Find Us crossed the middle, beige sections still on screen included. */
+  .motion :is(#menu, #order, #find-us, footer.chapter)[data-bg="red"] { background: var(--color-red); }
+  .motion :is(#menu, #order, #find-us, footer.chapter)[data-bg="beige"] { background: var(--color-beige-light); }
 
   /* Short pins: section is two screens tall, its stage sticks for one. */
   .pin-stage { position: relative; min-block-size: 100svh; overflow: hidden; }
-  /* Pins only on phones; desktop pages one section at a time (v5-motion.ts) */
-  @media (max-width: 1023px) { .motion .pin { block-size: 200svh; } }
+  /* No two-screen pins on phones any more: the doughnut holds still and the
+     copy swaps around it, so a second screen was only a dead swipe. */
   .motion .pin-stage { position: sticky; inset-block-start: 0; block-size: 100svh; }
 
   /* Slot = where the travelling doughnut sits in a chapter (the doughnut's
@@ -134,3 +164,8 @@
 
 /* Mobile nav drawer open: no page scroll behind it */
 html.nav-open, html.nav-open body { overflow: hidden; }
+
+/* desktop: the slim fixed nav bar is 76 frame px */
+@media (min-width: 1024px) {
+  :root { --bar-h: calc(76 * var(--u)); }
+}
