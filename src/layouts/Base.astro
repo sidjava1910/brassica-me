@@ -51,4 +51,7 @@ const dir = lang === 'ar' ? 'rtl' : 'ltr';
     transition: background-color 0.35s ease;
   }
   .motion body { background: transparent; }
+  /* Below the Lineup the sections paint themselves (see v5-motion.ts) */
+  html.motion.past-lineup { background: var(--color-beige-light); }
+  html.past-lineup #chapter-bg { visibility: hidden; }
 </style>

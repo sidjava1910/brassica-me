@@ -21,7 +21,7 @@ import { flavours, dnLayer, links } from '../../data/site';
               <img class="dn-layer" {...dnLayer('top')} sizes="(min-width: 1024px) 27vw, 50vw" alt="" loading="lazy" decoding="async" />
             </div>
           ) : (
-            <img class="circle" src={f.circle} width="480" height="480" alt="" loading="lazy" decoding="async" draggable="false" />
+            <img class="cut" src={f.cut} width="640" height="640" alt="" loading="lazy" decoding="async" draggable="false" />
           )}
           <p class="t-black name">{f.name}</p>
         </li>
@@ -116,20 +116,23 @@ import { flavours, dnLayer, links } from '../../data/site';
     block-size: calc(292 * var(--k));
     scroll-snap-align: center;
   }
-  .circle, .cutout {
+  /* Top-down cut-outs. Every render shares one crop (source 1540 px square at
+     230, 160 of the 2048 frame) and the camera scale, so mapping the Crème
+     Brûlée's outline (300–1615 × 420–1631) onto the slot below (250 wide at
+     26, 7) places every doughnut at the travelling doughnut's size:
+     1 source px = 250 / 1315 frame px. */
+  .cut {
     position: absolute;
-    inset-block-start: 0;
-    left: calc(31 * var(--k));
-    inline-size: calc(240 * var(--k));
-    block-size: calc(240 * var(--k));
-  }
-  .circle {
-    border-radius: 50%; /* round cut-outs, per the brief; the one exception to square corners */
-    box-shadow: 0 calc(12 * var(--k)) calc(24 * var(--k)) rgb(41 5 8 / 0.28);
-    background: var(--color-beige);
+    left: calc(12.7 * var(--k));
+    inset-block-start: calc(-42.4 * var(--k));
+    inline-size: calc(292.8 * var(--k));
+    block-size: calc(292.8 * var(--k));
+    max-inline-size: none;
+    pointer-events: none;
   }
   /* IMG / Crème Brûlée: the cut-out, 250 × 230 at (26, 7). The travelling doughnut lands here. */
   .cutout {
+    position: absolute;
     left: calc(26 * var(--k));
     inset-block-start: calc(7 * var(--k));
     inline-size: calc(250 * var(--k));

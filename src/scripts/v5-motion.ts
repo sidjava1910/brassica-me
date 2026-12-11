@@ -143,6 +143,18 @@ function initMotion(lineup: Lineup | null) {
     };
     ScrollTrigger.create({ trigger: ch, start: 'top 50%', end: 'bottom 50%', onToggle: (s) => s.isActive && set() });
   });
+  // From the Menu down every section paints its own colour (global.css), so
+  // the fixed layer is never seen there. It still flipped red/beige as Find
+  // us and the footer passed, and iPhone Safari tints its bars from a fixed
+  // full-screen layer: the browser chrome flickered while the page didn't.
+  // Below the Lineup the layer is off, and the page under it (seen on an
+  // overscroll bounce at the end) is the footer's beige instead of red.
+  ScrollTrigger.create({
+    trigger: '#menu',
+    start: 'top bottom',
+    end: 'max',
+    onToggle: (s) => document.documentElement.classList.toggle('past-lineup', s.isActive),
+  });
 
   // ---------------------------------------------------------------- the doughnut
   const dn = $('#dn')!;
@@ -865,24 +877,6 @@ function initMotion(lineup: Lineup | null) {
     });
   }
 
-  // ---------------------------------------------------------------- swipe cue (phones)
-  // "Swipe up" on Hero, Bangkok Born and Listen closely, once a screen has
-  // landed. Gone from The Good Part on, whose own CTA points the way.
-  const cue = $<HTMLElement>('[data-swipe-cue]');
-  if (cue) {
-    let shown = false;
-    gsap.ticker.add(() => {
-      const y = lenis.scroll;
-      const at = desktop.matches || isTurning() ? -1 : tops().findIndex((t) => Math.abs(y - t) < 4);
-      const show = at >= 0 && at <= 2;
-      if (show !== shown) {
-        shown = show;
-        cue.classList.toggle('is-shown', show);
-      }
-      if (show) cue.dataset.on = chapters[at].dataset.bg!;
-    });
-  }
-
   // ---------------------------------------------------------------- the other elements move
   // While a page turns, its copy rides a little slower than the page coming in
   // and a little faster going out, fading at the ends: layers moving past the
@@ -939,7 +933,11 @@ function initMotion(lineup: Lineup | null) {
       const x = a.left - o.left + pt.x * kx;
       const y = a.top - o.top + pt.y * ky + 4.8 * ky; // Figma: mascot centre sits ~5px under the apex
       const tilt = (Math.atan2(pt.dy * ky, pt.dx * kx) * 180) / Math.PI;
-      mascot.style.translate = `calc(${x}px - 50%) calc(${y}px - 50%)`;
+      // x/y are screen px, but the mascot is placed inside .route, which is
+      // scaled on desktop (0.75, to clear the fixed bar): undo that scale or
+      // the plane drifts off the arc's middle towards Dubai.
+      const sc = o.width / route.offsetWidth || 1;
+      mascot.style.translate = `calc(${x / sc}px - 50%) calc(${y / sc}px - 50%)`;
       mascot.style.rotate = `${21.21 + tilt * 0.8}deg`;
     });
   }
@@ -990,7 +988,13 @@ function initMotion(lineup: Lineup | null) {
     if (desktop.matches && !turning && lenis.scroll < tops()[last] - 2) turnTo(nearest(lenis.scroll), true);
   };
   let rt = 0;
+  let lastW = innerWidth;
   window.addEventListener('resize', () => {
+    // Phones: the browser bar sliding in and out mid-scroll changes only the
+    // height. Layout there is in svh, so nothing moves; a refresh would only
+    // re-split the headlines and re-fire every trigger while you scroll.
+    if (!desktop.matches && innerWidth === lastW) return;
+    lastW = innerWidth;
     clearTimeout(rt);
     rt = window.setTimeout(refresh, 150);
   });

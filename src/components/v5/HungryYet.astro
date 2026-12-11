@@ -25,15 +25,10 @@ import { links } from '../../data/site';
   }
   .title { font-size: 48px; line-height: 0.9; white-space: nowrap; color: var(--color-white); }
   .btn { align-self: stretch; block-size: 56px; padding-inline: 40px; background: var(--color-beige-light); letter-spacing: 0; }
+  .btn { transition: background-color 0.35s ease; }
   .btn:hover { background: var(--color-beige); }
-  .bar, .title, .btn { transition: background-color 0.35s ease, color 0.35s ease; }
-
-  /* When the page background turns red (Find us coming in), the red bar would
-     vanish into it: invert to a beige bar with red type and a red button. */
-  :global(html[data-page-bg='red']) .bar { background: var(--color-beige-light); }
-  :global(html[data-page-bg='red']) .title { color: var(--color-red); }
-  :global(html[data-page-bg='red']) .btn { background: var(--color-red); color: var(--color-beige-light); }
-  :global(html[data-page-bg='red']) .btn:hover { background: var(--color-red-700); }
+  /* The section paints its own beige (global.css), so the red bar always
+     stands out: it keeps its colours as Find us scrolls in. */
 
   /* ---------- desktop: 1:1 with the 1440 × 320 frame ---------- */
   @media (min-width: 1024px) {

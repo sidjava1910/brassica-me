@@ -41,7 +41,6 @@ const goodMarks = { h: 834, marks: [
     </div>
 
     <div class="exit">
-      <p class="caption">Crème Brûlée, our Bangkok bestseller.</p>
       <a href={links.lineup} class="cta" data-rise><span class="mb">See all {flavours.length} flavours ↓</span><span class="dt">Explore all flavours ↓</span></a>
     </div>
   </div>
@@ -81,7 +80,7 @@ const goodMarks = { h: 834, marks: [
   .stage {
     /* Phones share The Crack's frame: the halves photo is
        placed so its doughnut slot lands exactly on the stage pose, the title
-       takes the same spot as on The Crack, and the line + caption + link are
+       takes the same spot as on The Crack, and the line + link are
        centred under the photo. Rows: above | photo's solid area | rest. */
     --shot-w: calc(var(--stage-w) / 0.8077); /* its slot is 80.77 % of it */
     display: grid;
@@ -161,7 +160,6 @@ const goodMarks = { h: 834, marks: [
     gap: 4px;
     text-align: center;
   }
-  .caption { font-weight: 300; font-size: 18px; line-height: 1.4; color: var(--color-beige); }
   .dt { display: none; }
   /* Mobile: a text link like the Hero's "Find us →" (beige caps), not the square CTA */
   .exit .cta {
@@ -218,7 +216,6 @@ const goodMarks = { h: 834, marks: [
       inset-block-start: calc(827 * var(--u));
       margin: 0;
     }
-    .exit .caption { display: none; }
     .exit .cta {
       margin: 0;
       min-block-size: 0;

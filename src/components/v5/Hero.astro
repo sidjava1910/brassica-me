@@ -1,6 +1,7 @@
 ---
 // Figma: Home — V5 / 1 · Hero (153:2)
 import SubmarkPattern from './SubmarkPattern.astro';
+import SwipeCue from './SwipeCue.astro';
 import { links, dnLayer, dnSizes } from '../../data/site';
 
 // Mobile V5 / M1 Hero "BG / Submark pattern" (186:206)
@@ -77,6 +78,7 @@ const heroMarks = { h: 856.67, marks: [
     <a href={links.order} class="cta" data-move>Order now</a>
     <p class="where t-ui" data-move><a href={links.findUs}>Global Village · Open daily<span class="where-sep"> · </span><br class="where-br" />Find us →</a></p>
   </div>
+  <SwipeCue tone="beige" />
 </section>
 
 <script>
@@ -113,6 +115,7 @@ const heroMarks = { h: 856.67, marks: [
     padding-block-end: calc(48 * var(--mh) + 20px); /* + room for the swipe cue */
     /* the fixed bar's footprint on the hero: nav (12 + logo 48.72 + 12) + strip 16 */
     padding-block-start: calc(24px + 128px * 89.67 / 235.6 + 16px);
+    position: relative; /* the swipe cue sits on its bottom */
     min-block-size: 100svh; /* tall phones cap the scaling: never let the next page peek in */
     overflow: clip;
   }

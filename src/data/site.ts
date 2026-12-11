@@ -31,7 +31,9 @@ export const dnLayer = (name: 'top' | 'cracked') => ({
 /** Layer canvas is ~1.52× the doughnut, so size hints are slot width × 1.52. */
 export const dnSizes = '(min-width: 1024px) 72vw, 134vw';
 
-export type Flavour = { name: string; slug: string; img: string; circle: string };
+/** `cut`: top-down render, background removed, all on one shared crop so every
+ *  doughnut is the travelling Crème Brûlée's size (Assets/06 Web-ready/Top-down renders). */
+export type Flavour = { name: string; slug: string; img: string; cut: string };
 
 // Lineup order: the first six follow the V5 frame (Crème Brûlée first, where the
 // travelling doughnut lands); Caramel Cheesecake last so it is the loop tail
@@ -67,7 +69,7 @@ const display: Record<string, string> = {
 
 export const flavours: Flavour[] = names.map((n) => {
   const slug = n.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  return { name: display[n] ?? n, slug, img: `/menu/${slug}.webp`, circle: `/lineup/${slug}.webp` };
+  return { name: display[n] ?? n, slug, img: `/menu/${slug}.webp`, cut: `/lineup-cut/${slug}.webp` };
 });
 
 /* ---------- Menu board (Figma 153:483). Prices are TBC in the design. */

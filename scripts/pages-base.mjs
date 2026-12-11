@@ -7,7 +7,8 @@ import { join } from 'node:path';
 
 const base = (process.argv[2] || '').replace(/\/$/, '');
 if (!base) throw new Error('usage: node scripts/pages-base.mjs /<repo>');
-const dirs = ['svg', 'dn', 'img', 'video', 'menu', 'lineup'];
+// every folder in public/, so a new asset folder is never missed
+const dirs = (await readdir('public', { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name);
 const asset = new RegExp(`(["'\`(\\s,])/(${dirs.join('|')})/`, 'g');
 
 async function* walk(dir) {

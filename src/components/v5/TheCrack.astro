@@ -11,6 +11,7 @@ const crackMarks = { h: 761, marks: [
   { x: 54.6, y: 686.2, w: 120, r: -6 }, { x: 270.4, y: 253.4, w: 72, r: 4 },
   { x: 155.4, y: 279.6, w: 72, r: -12 },
 ] };
+import SwipeCue from './SwipeCue.astro';
 ---
 
 <section id="crack" class="chapter pin crack" data-bg="red" data-chapter="crack" aria-labelledby="crack-title">
@@ -29,6 +30,7 @@ const crackMarks = { h: 761, marks: [
     <div class="dn-slot slot" data-slot="crack">
       <img class="dn-layer" {...dnLayer('cracked')} sizes={dnSizes} alt="The torched sugar top, cracked" loading="lazy" decoding="async" />
     </div>
+    <SwipeCue tone="beige" />
   </div>
 </section>
 

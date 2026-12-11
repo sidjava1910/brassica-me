@@ -2,6 +2,7 @@
 // Figma: Home — V5 / 2 · Bangkok Born (153:224)
 import Stamp from './Stamp.astro';
 import { dnLayer, dnSizes } from '../../data/site';
+import SwipeCue from './SwipeCue.astro';
 ---
 
 <section id="story" class="chapter bb" data-bg="beige" data-chapter="story" aria-labelledby="bb-title">
@@ -33,6 +34,7 @@ import { dnLayer, dnSizes } from '../../data/site';
   <div class="dn-slot slot" data-slot="story">
     <img class="dn-layer" {...dnLayer('top')} sizes={dnSizes} alt="" loading="lazy" decoding="async" />
   </div>
+  <SwipeCue tone="red" />
 </section>
 
 <style>
