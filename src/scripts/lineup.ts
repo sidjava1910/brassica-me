@@ -41,6 +41,17 @@ export function initLineup(opts: { auto: boolean }): Lineup | null {
   let START = startFor();
   let loop = n * PITCH;
   carousel.classList.add('is-arc');
+  // The cut-outs are lazy, so the first paint isn't slowed by 17 images. But
+  // lazy only fetches as an item nears the screen, and a swipe outruns that:
+  // the doughnut blinked in a beat late. Once the page has loaded, fetch and
+  // decode them all, so every item is ready before it rides into view.
+  const warm = () =>
+    carousel.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+      img.loading = 'eager';
+      img.decode?.().catch(() => {});
+    });
+  if (document.readyState === 'complete') warm();
+  else addEventListener('load', warm, { once: true });
 
   let offset = 0; // arc-length shift, frame px
   let running = false;
