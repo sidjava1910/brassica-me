@@ -115,6 +115,8 @@ function initMotion(lineup: Lineup | null) {
   let goPage: (el: HTMLElement) => boolean = () => false;
   /** Phones: the plane flies in from Bangkok as Bangkok Born swaps in (set below). */
   let flyIn = () => {};
+  /** Fade the red veil in, run `go` (an instant jump) under it, fade it out (set below). */
+  let veilJump = (go: () => void, after?: () => void) => (go(), after?.());
   document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
     a.addEventListener('click', (e) => {
       const id = a.getAttribute('href')!;
@@ -126,7 +128,12 @@ function initMotion(lineup: Lineup | null) {
           const free = chapters.indexOf(el) < 0 || chapters.indexOf(el) > 4;
           // the SLIM bar's height (it may still be full-size if we start on the hero)
           const bar = desktop.matches ? 76 * Math.min(innerWidth / 1440, innerHeight / 1000) : 56;
-          lenis.scrollTo(el, { force: true, offset: free ? -bar : 0 });
+          const offset = free ? -bar : 0;
+          // A long way off (e.g. Menu from the hero): cut under the red veil
+          // instead of scrolling through every chapter on the way.
+          const far = Math.abs(el.getBoundingClientRect().top + offset) > innerHeight * 1.5;
+          if (far) veilJump(() => lenis.scrollTo(el, { immediate: true, force: true, offset }));
+          else lenis.scrollTo(el, { force: true, offset });
         }
       }
     }),
@@ -846,13 +853,13 @@ function initMotion(lineup: Lineup | null) {
     sync();
     let jumping = false;
     // the logo goes home: on the home page that's the same jump
-    document.querySelectorAll<HTMLAnchorElement>('.nav .logo, .drawer .logo').forEach((logo) =>
+    document.querySelectorAll<HTMLAnchorElement>('.nav .logo, .drawer .logo, .nav-links .home, .drawer-links .home').forEach((logo) =>
       logo.addEventListener('click', (e) => {
         e.preventDefault();
         if (lenis.scroll > 8) toTop.click();
       }),
     );
-    toTop.addEventListener('click', () => {
+    veilJump = (go, after) => {
       if (jumping) return;
       jumping = true;
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -861,20 +868,30 @@ function initMotion(lineup: Lineup | null) {
         duration: reduce ? 0 : 0.3,
         ease: 'power2.in',
         onComplete: () => {
-          if (desktop.matches) turnTo(0, true);
-          else lenis.scrollTo(0, { immediate: true, force: true });
-          bg.style.backgroundColor = colours.red;
+          go();
           ScrollTrigger.update();
           // a frame for the doughnut and the triggers to settle under the veil
           requestAnimationFrame(() => {
             gsap.to(veil, { autoAlpha: 0, duration: reduce ? 0 : 0.5, ease: 'power2.out', onComplete: () => (jumping = false) });
-            if (!desktop.matches && !reduce)
-              gsap.from(swapParts(0), { autoAlpha: 0, y: -16, duration: 0.6, ease: 'power3.out', stagger: 0.06, delay: 0.1, clearProps: 'opacity,visibility,transform' });
-            toTop.blur();
+            if (!reduce) after?.();
           });
         },
       });
-    });
+    };
+    toTop.addEventListener('click', () =>
+      veilJump(
+        () => {
+          if (desktop.matches) turnTo(0, true);
+          else lenis.scrollTo(0, { immediate: true, force: true });
+          bg.style.backgroundColor = colours.red;
+        },
+        () => {
+          if (!desktop.matches)
+            gsap.from(swapParts(0), { autoAlpha: 0, y: -16, duration: 0.6, ease: 'power3.out', stagger: 0.06, delay: 0.1, clearProps: 'opacity,visibility,transform' });
+          toTop.blur();
+        },
+      ),
+    );
   }
 
   // ---------------------------------------------------------------- the other elements move
