@@ -31,6 +31,7 @@ Do not remove this paging.
 - Bangkok Born on phones: BANGKOK above the doughnut, BORN below it at the same width (the `.bw` words, aria-hidden; the h2 is visually hidden but still the heading). Sizes come from measured type metrics, see the comment in BangkokBorn.astro.
 - Swap fade-ins use `gsap.from()` so each part returns to its own opacity. The B pattern sits at 0.07; `fromTo(..., {autoAlpha: 1})` flashes it solid.
 - The Crack arrives whole; a tap or a swipe down cracks it (with sound: on by default on phones, the hint is a mute toggle). Un-crack never replays the sound (`!crackTl.reversed()`).
+- Phones: page progress uses the page height (`pageH()`, = 100svh), never `innerHeight`: when iOS hides its bar `innerHeight` grows and the next page's transition ran early at rest (ghost doughnut, "zoomed up"). A touch or wheel during a page turn is held (`isTurning()`): let through, Lenis stopped the turn mid-way and the settle snapped back with a half-flown, oversized doughnut. `touch-action: manipulation` stops double-tap zoom.
 - The Good Part halves photo is nudged by `--shot-nudge` (−0.047) so they read centred; `.slot` counter-translates so the travelling doughnut stays on the stage box. `?tune` (dev only) shows a slider for it.
 
 ## Fixed nav, back to top, free-scroll colours (2026-12-09)

@@ -174,6 +174,11 @@ function initMotion(lineup: Lineup | null) {
   const order = ['hero', 'story', 'crack', 'good', 'lineup'] as const;
   const slots = order.map((k) => $(`[data-slot="${k}"]`)!);
   const chapters = order.map((k) => $(`[data-chapter="${k}"]`)!);
+  // Phones: the paged sections are 100svh. When iOS hides its address bar,
+  // innerHeight grows past that, so progress measured with it ran the next
+  // page's transition early at rest (a whole doughnut ghosted over The Good
+  // Part's halves: the "zoomed up" look). Measure against the page instead.
+  const pageH = () => (desktop.matches ? window.innerHeight : chapters[0].offsetHeight);
 
   /** Travel to chapter i finishes when its top reaches this fraction of the viewport. */
   const LAND = 0.2;
@@ -221,7 +226,7 @@ function initMotion(lineup: Lineup | null) {
   };
 
   const place = () => {
-    const vh = window.innerHeight;
+    const vh = pageH();
     let at = pose(0);
     let pCrack = 0;
     let pLand = 0;
@@ -594,7 +599,7 @@ function initMotion(lineup: Lineup | null) {
   // each chapter's top, plus its bottom edge when it is taller than the screen
   // (so nothing is skipped). Below the Lineup's top the page scrolls natively.
   const mStops = () => {
-    const vh = window.innerHeight;
+    const vh = pageH();
     const s: number[] = [];
     pages.forEach((p, i) => {
       s.push(p.offsetTop);
@@ -682,6 +687,7 @@ function initMotion(lineup: Lineup | null) {
       // a narrow desktop window: wheel pages the same way
       if (!deltaY) return true;
       const dir = Math.sign(deltaY);
+      if (isTurning()) return event.cancelable && event.preventDefault(), false; // hold until the turn lands
       if (!paged(dir)) return true;
       if (event.cancelable) event.preventDefault();
       const now = performance.now();
@@ -697,18 +703,27 @@ function initMotion(lineup: Lineup | null) {
     if (event.type === 'touchstart') {
       tStart = { x: t.clientX, y: t.clientY };
       tDone = false;
-      tMine = false;
+      // a touch that starts mid-turn is held whole: Lenis would stop the turn
+      // where it is (on the move or the touchend)
+      tMine = isTurning();
       tAxis = null;
       return true;
     }
     // Lenis stops any running scroll animation on touchend: keep it away from a page turn
     if (event.type === 'touchend') return !tMine;
+    // Mid-turn, hold the finger. Let through, Lenis stopped the turn between
+    // two stops (the doughnut half-flown, too big), then the settle snapped
+    // back: the "glitch back into Find your favourite".
+    if (tMine && isTurning()) {
+      if (event.cancelable) event.preventDefault();
+      return false;
+    }
     const dx = tStart.x - t.clientX;
     const dy = tStart.y - t.clientY;
     if (!tAxis && Math.hypot(dx, dy) > 8) tAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-    if (tAxis === 'x') return true; // sideways (carousel) swipes are left alone
+    if (tAxis === 'x') return (tMine = false), true; // sideways (carousel) swipes are left alone
     const dir = Math.sign(dy || deltaY);
-    if (!dir || !paged(dir)) return true;
+    if (!dir || !paged(dir)) return (tMine = false), true;
     if (event.cancelable) event.preventDefault();
     tMine = true;
     if (!tDone && !isTurning() && Math.abs(dy) >= SWIPE) {
@@ -938,7 +953,7 @@ function initMotion(lineup: Lineup | null) {
     };
     gsap.ticker.add(() => {
       if (!visible) return;
-      const vh = window.innerHeight;
+      const vh = pageH();
       const s = story.getBoundingClientRect();
       const p = clamp01((vh - s.top) / (vh + s.height));
       const t = fly.t >= 0 ? fly.t : 1 - p; // Bangkok (right) → Dubai (left)

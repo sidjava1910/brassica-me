@@ -170,3 +170,7 @@ html.nav-open, html.nav-open body { overflow: hidden; }
 @media (min-width: 1024px) {
   :root { --bar-h: calc(76 * var(--u)); }
 }
+
+/* Phones: no double-tap zoom (a quick double tap on The Crack, or a tap
+   between swipes, zoomed the page). Pinch zoom still works. */
+html { touch-action: manipulation; }
