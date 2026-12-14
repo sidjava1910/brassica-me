@@ -113,7 +113,9 @@ const findMarks = { h: 1200, marks: [
     inline-size: 100%;
     aspect-ratio: 420 / 746;
     background: var(--color-brown);
-    filter: drop-shadow(0 24px 20px rgb(26 10 8 / 0.45));
+    /* box-shadow, not filter: drop-shadow: a filter round a playing video is
+       re-blurred every video frame and every scroll frame (jitter on phones) */
+    box-shadow: 0 24px 20px rgb(26 10 8 / 0.45);
   }
   .reel video { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
   .play { inline-size: 41.6px; opacity: 0.9; translate: 4px 0; }
@@ -159,7 +161,6 @@ const findMarks = { h: 1200, marks: [
       left: calc(50% + 220 * var(--u));
       inset-block-start: calc(50% - 373 * var(--u));
       inline-size: calc(420 * var(--u));
-      filter: none;
       box-shadow: 0 calc(24 * var(--u)) calc(56 * var(--u)) rgb(26 10 8 / 0.45);
     }
     .play { inline-size: calc(52 * var(--u)); translate: calc(4 * var(--u)) 0; }
@@ -185,7 +186,16 @@ const findMarks = { h: 1200, marks: [
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       v.controls = true; // still watchable, never on its own
     } else {
-      new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.25 }).observe(v);
+      // Play once a quarter is in view, pause only when it has left the screen:
+      // one threshold for both started and stopped the video on every small
+      // swipe up and down across that line.
+      new IntersectionObserver(
+        ([e]) => {
+          if (e.intersectionRatio >= 0.25) v.play().catch(() => {});
+          else if (!e.isIntersecting) v.pause();
+        },
+        { threshold: [0, 0.25] },
+      ).observe(v);
     }
   }
 </script>

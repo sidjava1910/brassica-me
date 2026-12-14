@@ -156,12 +156,10 @@ function initMotion(lineup: Lineup | null) {
   // full-screen layer: the browser chrome flickered while the page didn't.
   // Below the Lineup the layer is off, and the page under it (seen on an
   // overscroll bounce at the end) is the footer's beige instead of red.
-  ScrollTrigger.create({
-    trigger: '#menu',
-    start: 'top bottom',
-    end: 'max',
-    onToggle: (s) => document.documentElement.classList.toggle('past-lineup', s.isActive),
-  });
+  // By progress, not isActive: on the overscroll bounce at the page's end the
+  // scroll passes `max`, the trigger went inactive and the page flashed red.
+  const pastLineup = (s: ScrollTrigger) => document.documentElement.classList.toggle('past-lineup', s.progress > 0);
+  ScrollTrigger.create({ trigger: '#menu', start: 'top bottom', end: 'max', onUpdate: pastLineup, onRefresh: pastLineup });
 
   // ---------------------------------------------------------------- the doughnut
   const dn = $('#dn')!;
@@ -205,7 +203,11 @@ function initMotion(lineup: Lineup | null) {
    *  over, so it tweens this instead (-1 = follow the scroll). */
   const upright = { v: -1 };
   let spinning = false;
+  /** Phones: the Lineup has scrolled off the top, so the doughnut is out of
+   *  sight; it is hidden and left alone until the Lineup comes back. */
+  let parked = false;
   gsap.ticker.add((_t, dt) => {
+    if (parked) return;
     if (spinning && spinMix >= 0.999) angle = (angle + dt * 0.0045) % 360; // ~80s a turn
     const a = angle > 180 ? angle - 360 : angle;
     gsap.set(spin, { rotation: a * spinMix });
@@ -225,7 +227,22 @@ function initMotion(lineup: Lineup | null) {
     return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: slots[i].offsetWidth, r: i === 4 && lineup ? lineup.rotation(0) : 0 };
   };
 
+  // The doughnut is hidden in CSS and shown inline once decoded: put back
+  // whatever was there, don't clear it.
+  let shownAs = '';
+  const park = (on: boolean) => {
+    if (on) shownAs = dn.style.visibility;
+    parked = on;
+    dn.style.visibility = on ? 'hidden' : shownAs;
+  };
   const place = () => {
+    // Free-scroll zone on phones: moving the (unseen) doughnut and its shard
+    // layers every frame made the scroll below the Lineup stutter.
+    if (!desktop.matches && landed) {
+      const gone = chapters[4].getBoundingClientRect().bottom < 0;
+      if (gone !== parked) park(gone);
+      if (gone) return;
+    } else if (parked) park(false);
     const vh = pageH();
     let at = pose(0);
     let pCrack = 0;
@@ -289,6 +306,7 @@ function initMotion(lineup: Lineup | null) {
       angle = 0;
       spinning = true;
       gsap.set(dn, { autoAlpha: 1 });
+      if (parked) { shownAs = dn.style.visibility; dn.style.visibility = 'hidden'; } // decoded while parked
       if (heroStill) heroStill.style.visibility = 'hidden';
     });
 
@@ -851,7 +869,17 @@ function initMotion(lineup: Lineup | null) {
   const toTop = $<HTMLButtonElement>('[data-to-top]');
   const veil = $<HTMLElement>('[data-to-top-veil]');
   if (toTop && veil) {
+    let queued = false;
+    // at most once a frame: the colour probe is a hit test
     const sync = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        syncNow();
+      });
+    };
+    const syncNow = () => {
       // from Find your favourite on: the swiped screens above are one swipe
       // apart anyway, and their bottom copy runs full width under the button
       toTop.classList.toggle('is-shown', lenis.scroll > chapters[4].offsetTop - 10);
@@ -865,7 +893,7 @@ function initMotion(lineup: Lineup | null) {
     };
     lenis.on('scroll', sync);
     addEventListener('resize', sync);
-    sync();
+    syncNow();
     let jumping = false;
     // the logo goes home: on the home page that's the same jump
     document.querySelectorAll<HTMLAnchorElement>('.nav .logo, .drawer .logo, .nav-links .home, .drawer-links .home').forEach((logo) =>
@@ -983,6 +1011,7 @@ function initMotion(lineup: Lineup | null) {
       line.style.overflow = 'hidden';
       line.style.display = 'block';
       line.style.paddingBlockEnd = '0.04em';
+      line.style.marginBlockEnd = '-0.04em'; // same height as unsplit: no jump on revert
       line.setAttribute('aria-hidden', 'true');
       const inner = document.createElement('span');
       inner.style.display = 'block';

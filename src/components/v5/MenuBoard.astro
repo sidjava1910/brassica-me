@@ -59,6 +59,7 @@ const tabs = menuColumns.flat().sort((a, b) => a.order - b.order);
     const tabs = [...nav.querySelectorAll<HTMLAnchorElement>('.tab')];
     const byId = new Map(tabs.map((t) => [t.hash.slice(1), t]));
     const setActive = (t: HTMLAnchorElement) => {
+      if (t.hasAttribute('aria-current')) return;
       tabs.forEach((x) => x.toggleAttribute('aria-current', x === t));
       if (getComputedStyle(nav).display !== 'none')
         nav.scrollTo({ left: t.offsetLeft - 16, behavior: 'smooth' });
